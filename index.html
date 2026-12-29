@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>han666.online · 我的主页</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 16px;
+    padding: 32px 24px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  h1 { font-size: 22px; color: #333; margin-bottom: 6px; }
+  .sub { color: #999; font-size: 13px; margin-bottom: 24px; }
+  a.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    background: #f7f7fa;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #333;
+    transition: .2s;
+  }
+  a.item:hover { background: #eceef5; transform: translateX(4px); }
+  .icon { font-size: 22px; }
+  .txt b { display: block; font-size: 15px; }
+  .txt span { font-size: 12px; color: #999; }
+  .foot { margin-top: 20px; text-align: center; font-size: 11px; color: #bbb; }
+  .tag { display:inline-block; font-size:10px; background:#764ba2; color:#fff; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏠 han666.online</h1>
+  <div class="sub">我的私人导航 · 自用服务入口</div>
+
+  <a class="item" href="http://home:8800">
+    <span class="icon">📟</span>
+    <span class="txt"><b>Homedroid 控制台</b><span>遥控器 / 文件 / 模块（仅 Tailscale 内网）</span></span>
+  </a>
+
+  <a class="item" href="http://100.74.149.14:8800">
+    <span class="icon">🔗</span>
+    <span class="txt"><b>Homedroid（IP 直连）</b><span>100.74.149.14:8800 兜底地址</span></span>
+  </a>
+
+  <a class="item" href="https://home.burmilla-banfish.ts.net">
+    <span class="icon">🔒</span>
+    <span class="txt"><b>Homedroid HTTPS</b><span>home.burmilla-banfish.ts.net（需证书生效）</span></span>
+  </a>
+
+  <a class="item" href="#">
+    <span class="icon">🎬</span>
+    <span class="txt"><b>Jellyfin 看片</b><span>待添加（以后挂 tv.han666.online）</span></span>
+  </a>
+
+  <a class="item" href="#">
+    <span class="icon">📁</span>
+    <span class="txt"><b>网盘 / 文件</b><span>待添加</span></span>
+  </a>
+
+  <div class="foot">静态托管 · GitHub Pages · 仅自用 <span class="tag">PRIVATE</span></div>
+</div>
+</body>
+</html>
