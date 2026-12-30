@@ -120,7 +120,9 @@ button:disabled, .game[disabled] { cursor: not-allowed; }
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   transition: opacity .35s var(--ease), visibility .35s;
-  animation: bootFailsafe .85s var(--ease) forwards;
+  /* Do NOT auto-hide here: CSS used to fade boot at .85s before app.js
+     finished loading, leaving an empty shell (nav only, 「0 个应用」).
+     Dismissal is owned by js/app.js after catalog render. */
 }
 .boot.hide { opacity: 0; pointer-events: none; visibility: hidden; }
 .boot.gone { display: none !important; }
@@ -149,10 +151,6 @@ button:disabled, .game[disabled] { cursor: not-allowed; }
   animation: load .7s var(--ease) forwards;
 }
 @keyframes load { to { width: 100%; } }
-@keyframes bootFailsafe {
-  0%, 45% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; pointer-events: none; }
-}
 .boot-cap {
   color: var(--faint);
   font-size: 11px;

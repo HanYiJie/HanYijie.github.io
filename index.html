@@ -17,25 +17,41 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="han666.online">
 <meta name="twitter:description" content="本机网页工作台：游戏 · 工具 · 玩具 · 氛围">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>han666.online — 本机网页工作台</title>
+<link rel="preload" href="css/app.css" as="style">
+<link rel="preload" href="js/app.js" as="script">
+<link rel="prefetch" href="js/games.js">
+<link rel="stylesheet" href="css/app.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
-  <script src="js/nailong.js" defer></script>
-  <script src="js/games-pro.js" defer></script>
-<script src="js/rizhi-filter.js" defer></script>
-  <script src="js/app.js" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
+<script src="js/app.js" defer></script>
 </head>
 <body>
   <div class="boot" id="boot">
     <div class="boot-inner">
       <div class="boot-logo">HAN<span>666</span></div>
       <div class="boot-bar"><i></i></div>
-      <div class="boot-cap">载入中</div>
+      <div class="boot-cap" id="bootCap">载入中</div>
     </div>
   </div>
+  <script>
+    /* If app.js never arrives, keep boot up and offer a refresh — do not
+       uncover the empty HTML shell (zones/catalog start at 0). */
+    (function () {
+      var boot = document.getElementById('boot');
+      var cap = document.getElementById('bootCap');
+      if (!boot) return;
+      setTimeout(function () {
+        if (boot.classList.contains('hide') || boot.classList.contains('gone')) return;
+        if (document.getElementById('zones') && document.getElementById('zones').children.length) return;
+        if (cap) {
+          cap.innerHTML = '载入较慢 · <a href="/" style="color:#3d6ef5">点此刷新</a>';
+        }
+      }, 8000);
+    })();
+  </script>
   <div id="fx" aria-hidden="true"></div>
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
 
