@@ -1,0 +1,139 @@
+{
+  "def": {
+    "file": "def.png",
+    "hotx": 12,
+    "hoty": 10,
+    "fallback": "default",
+    "src": "Arrow"
+  },
+  "ptr": {
+    "file": "ptr.png",
+    "hotx": 32,
+    "hoty": 9,
+    "fallback": "pointer",
+    "src": "Hand"
+  },
+  "text": {
+    "file": "text.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "text",
+    "src": "IBeam"
+  },
+  "help": {
+    "file": "help.png",
+    "hotx": 14,
+    "hoty": 20,
+    "fallback": "help",
+    "src": "Help"
+  },
+  "no": {
+    "file": "no.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "not-allowed",
+    "src": "No"
+  },
+  "cross": {
+    "file": "cross.png",
+    "hotx": 12,
+    "hoty": 21,
+    "fallback": "crosshair",
+    "src": "Crosshair"
+  },
+  "move": {
+    "file": "move.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "move",
+    "src": "SizeAll"
+  },
+  "ew": {
+    "file": "ew.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "ew-resize",
+    "src": "SizeWE"
+  },
+  "ns": {
+    "file": "ns.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "ns-resize",
+    "src": "SizeNS"
+  },
+  "nwse": {
+    "file": "nwse.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "nwse-resize",
+    "src": "SizeNWSE"
+  },
+  "nesw": {
+    "file": "nesw.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "nesw-resize",
+    "src": "SizeNESW"
+  },
+  "up": {
+    "file": "up.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "default",
+    "src": "UpArrow"
+  },
+  "pen": {
+    "file": "pen.png",
+    "hotx": 17,
+    "hoty": 45,
+    "fallback": "crosshair",
+    "src": "NWPen"
+  },
+  "pin": {
+    "file": "pin.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "pointer",
+    "src": "Pin"
+  },
+  "person": {
+    "file": "person.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "pointer",
+    "src": "Person"
+  },
+  "wait": {
+    "file": "wait.gif",
+    "png": "wait.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "wait",
+    "frames": 12,
+    "src": "Wait.ani"
+  },
+  "progress": {
+    "file": "progress.gif",
+    "png": "progress.png",
+    "hotx": 32,
+    "hoty": 32,
+    "fallback": "progress",
+    "frames": 30,
+    "src": "AppStarting.ani"
+  },
+  "grab": {
+    "file": "grab.png",
+    "hotx": 32,
+    "hoty": 9,
+    "fallback": "grab",
+    "src": "Hand"
+  },
+  "grabbing": {
+    "file": "grabbing.png",
+    "hotx": 32,
+    "hoty": 9,
+    "fallback": "grabbing",
+    "src": "Hand"
+  }
+}
