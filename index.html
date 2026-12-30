@@ -567,6 +567,8 @@
   }
   .boot.hide { opacity: 0; pointer-events: none; }
   .boot.gone { display: none !important; }
+  @keyframes bootFailsafe { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; pointer-events: none; } }
+  .boot { animation: bootFailsafe 2.6s var(--ease) forwards; }
   .boot-inner { text-align: center; }
   .boot-logo {
     font-family: Sora, sans-serif; font-weight: 800; font-size: clamp(40px, 12vw, 64px);
@@ -1035,9 +1037,9 @@
     for (const [k, arr] of Object.entries(CAT_MAP)) if (arr.includes(id)) return k;
     return 'tools';
   }
-  function isToolish(g) { return g.cat === 'tools'; }
-  function isLinkish(g) { return g.cat === 'links' || !!g.href; }
-  function isPlayish(g) { return PLAY_CATS.has(g.cat); }
+  function isToolish(g) { return !!g && g.cat === 'tools'; }
+  function isLinkish(g) { return !!g && (g.cat === 'links' || !!g.href); }
+  function isPlayish(g) { return !!g && PLAY_CATS.has(g.cat); }
   function openHref(url) {
     if (!url) return;
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -3794,7 +3796,7 @@
     document.getElementById('footerMeta').textContent = new Date().toLocaleDateString('zh-CN') + ' · 静态站点 · ' + LIST.length + ' 个应用 · 本机保存';
     const hallPanel = document.getElementById('hall');
     const hall = document.getElementById('hallList');
-    hall.innerHTML = '';
+    if (hall) hall.innerHTML = '';
     if (!rec.length) {
       if (hallPanel) hallPanel.hidden = true;
     } else {
@@ -3811,8 +3813,8 @@
     const recentWrap = document.getElementById('recentWrap');
     const recentList = document.getElementById('recentList');
     const recent = recentIds().map(id => LIST.find(g => g.id === id)).filter(Boolean).slice(0, 4);
-    if (!recent.length) recentWrap.hidden = true;
-    else {
+    if (recentWrap && !recent.length) recentWrap.hidden = true;
+    else if (recentWrap && recentList) {
       recentWrap.hidden = false;
       recentList.innerHTML = '';
       recent.forEach(g => {
@@ -3842,7 +3844,7 @@
   document.getElementById('playRandom').onclick = playRandom;
   document.getElementById('fabRandom').onclick = playRandom;
   document.getElementById('scrollGames').onclick = () => {
-    document.getElementById('gamesSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('gameSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   searchEl.addEventListener('input', () => {
     filterQ = searchEl.value;
@@ -3851,9 +3853,26 @@
 
   renderFilters();
   renderCatalog();
-  refreshChrome();
+  try { refreshChrome(); } catch (err) { console.warn('refreshChrome', err); }
+
+  /* Boot must dismiss even if FX/audio init fails */
+  (function dismissBoot() {
+    const boot = document.getElementById('boot');
+    const page = document.getElementById('pageRoot');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finish = () => {
+      if (!boot || boot.classList.contains('hide')) return;
+      boot.classList.add('hide');
+      if (page) page.classList.add('enter');
+      setTimeout(() => boot.classList.add('gone'), 420);
+    };
+    if (reduce) finish();
+    else setTimeout(finish, 720);
+    setTimeout(finish, 2400); // hard failsafe
+  })();
 
   /* —— FX / sound: 奶龙大笑 + 黄色果冻点击特效 —— */
+  try {
   FX = (() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const layer = document.getElementById('fx');
@@ -4079,22 +4098,16 @@
         burst(r.left + r.width / 2, r.top + r.height / 2, 16);
       }
     };
-    function finishBoot() {
-      boot.classList.add('hide');
-      page.classList.add('enter');
-      setTimeout(() => boot.classList.add('gone'), 420);
-    }
-    if (reduce) finishBoot();
-    else {
-      setTimeout(() => {
-        finishBoot();
-        toast('街机已就绪 · 奶龙在线');
-      }, 720);
-    }
+    setTimeout(() => { try { toast('工作台已就绪'); } catch {} }, 760);
 
     syncToggles();
     return { toast, confetti, highscore, burst, beep, laugh };
   })();
+  } catch (err) {
+    console.warn('FX init failed', err);
+    const boot = document.getElementById('boot');
+    if (boot) { boot.classList.add('hide'); setTimeout(() => boot.classList.add('gone'), 420); }
+  }
 })();
 </script>
 </body>
