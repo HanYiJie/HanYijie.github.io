@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="description" content="han666.online — phone arcade">
+<meta name="description" content="han666.online — 本机网页工作台：小游戏、效率工具、解压玩具与氛围小应用。无需登录，数据留在你的设备。">
+<meta name="keywords" content="han666,小游戏,在线工具,解压,本机应用,网页工具箱">
+<meta name="author" content="han666">
+<meta name="theme-color" content="#090b10">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://han666.online/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://han666.online/">
+<meta property="og:title" content="han666.online — 本机网页工作台">
+<meta property="og:description" content="小游戏、工具、玩具与氛围应用。打开即用，数据只留在本机。">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="han666.online">
+<meta name="twitter:description" content="本机网页工作台：游戏 · 工具 · 玩具 · 氛围">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>han666.online</title>
+<title>han666.online — 本机网页工作台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -609,6 +622,78 @@
   .game.is-toy .sub { color: #ffc89a; }
   .game.is-chill .sub { color: #c6b7ff; }
 
+
+  .site-nav {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px;
+  }
+  .site-nav a, .site-nav button {
+    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    color: var(--mute); font: inherit; font-size: 12px; font-weight: 600;
+    padding: 8px 12px; border-radius: 999px; cursor: pointer; text-decoration: none;
+    min-height: 36px;
+  }
+  .site-nav a:hover, .site-nav button:hover, .site-nav a.on, .site-nav button.on {
+    color: var(--ink); border-color: var(--line2); background: rgba(45,212,191,.08);
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .hero-badges span {
+    font-size: 11px; font-weight: 600; color: var(--mute);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+    background: rgba(255,255,255,.03);
+  }
+  .zones {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px;
+  }
+  @media (min-width: 560px) { .zones { grid-template-columns: repeat(4, 1fr); } }
+  .zone {
+    appearance: none; text-align: left; cursor: pointer; color: inherit; font: inherit;
+    border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    min-height: 96px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .zone strong { font-size: 14px; font-weight: 700; }
+  .zone span { font-size: 12px; color: var(--mute); line-height: 1.45; }
+  .zone em { font-style: normal; font-size: 11px; color: var(--accent-2); font-weight: 600; margin-top: auto; }
+  .featured { margin: 12px 0; }
+  .featured h3 { font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
+  .featured h3 span { color: var(--mute); font-weight: 500; }
+  .feat-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 520px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+  .feat {
+    appearance: none; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+    background: rgba(255,255,255,.03); display: flex; gap: 12px; align-items: center;
+  }
+  .feat .fi { font-size: 22px; width: 40px; text-align: center; }
+  .feat b { display: block; font-size: 14px; }
+  .feat small { color: var(--mute); font-size: 12px; }
+  .about-grid {
+    display: grid; gap: 10px; margin-top: 10px;
+  }
+  @media (min-width: 560px) { .about-grid { grid-template-columns: repeat(3, 1fr); } }
+  .about-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+    background: rgba(255,255,255,.03);
+  }
+  .about-card h4 { font-size: 13px; margin-bottom: 6px; }
+  .about-card p { font-size: 12px; color: var(--mute); line-height: 1.55; }
+  .change-list { margin: 8px 0 0; padding-left: 18px; color: var(--mute); font-size: 12px; line-height: 1.7; }
+  .site-footer {
+    margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: grid; gap: 18px; text-align: left; color: var(--mute); font-size: 12px;
+  }
+  @media (min-width: 560px) {
+    .site-footer { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+  .site-footer strong { display: block; color: var(--ink); margin-bottom: 8px; font-size: 12px; }
+  .site-footer a, .site-footer button.linkish {
+    color: var(--mute); text-decoration: none; display: block; padding: 3px 0;
+    background: none; border: 0; font: inherit; cursor: pointer; text-align: left;
+  }
+  .site-footer a:hover, .site-footer button.linkish:hover { color: var(--ink); }
+  .legal { margin-top: 10px; font-size: 11px; opacity: .85; line-height: 1.55; }
+  .sec-desc { display:block; color: var(--mute); font-size: 12px; font-weight: 500; margin-top: 4px; }
+
 </style>
 <script>
 /* —— 奶龙全套鼠标：素材来自 waverlose/NAIWA-cursors (MIT)，同目录 nailong-cur/ —— */
@@ -693,7 +778,7 @@
     <div class="boot-inner">
       <div class="boot-logo">HAN<span>666</span></div>
       <div class="boot-bar"><i></i></div>
-      <div class="boot-cap">booting playground</div>
+      <div class="boot-cap">booting han666</div>
     </div>
   </div>
   <div id="fx" aria-hidden="true"></div>
@@ -702,61 +787,121 @@
   <div class="orb b" aria-hidden="true"></div>
   <div class="page" id="pageRoot">
     <div class="top">
-      <span class="live"><i aria-hidden="true"></i> online</span>
+      <span class="live"><i aria-hidden="true"></i> han666.online</span>
       <div class="top-actions">
-        <button type="button" class="icon-btn on" id="btnSound" title="奶龙大笑" aria-label="切换奶龙大笑音效">♪</button>
-        <button type="button" class="icon-btn on" id="btnFx" title="果冻特效" aria-label="切换果冻点击特效">✦</button>
+        <button type="button" class="icon-btn on" id="btnSound" title="音效" aria-label="切换音效">♪</button>
+        <button type="button" class="icon-btn on" id="btnFx" title="动效" aria-label="切换动效">✦</button>
         <span id="clock">--:--:--</span>
       </div>
     </div>
 
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="#featured">精选</a>
+      <a href="#gameSec">目录</a>
+      <button type="button" data-jump-cat="tools">工具</button>
+      <button type="button" data-jump-cat="toys">玩具</button>
+      <a href="#about">关于</a>
+      <a href="#privacy">隐私</a>
+    </nav>
+
     <header class="hero" id="brand">
-      <div class="eyebrow">games · tools · toys · on-device</div>
+      <div class="eyebrow">Personal web utility · 本机优先</div>
       <h1>HAN<span>666</span></h1>
-      <p>手机上的小世界：小游戏、实用工具、解压玩具和一点氛围。全在本机，不用登录。</p>
+      <p>一个开箱即用的个人网页工作台：把常用小工具、解压玩具和经典小游戏收在同一处。无需注册，数据默认只保存在你正在用的这台设备。</p>
+      <div class="hero-badges">
+        <span>无需登录</span>
+        <span>本机存储</span>
+        <span>即开即用</span>
+        <span>持续收录</span>
+      </div>
       <div class="hero-actions">
-        <button type="button" id="playRandom">随便打开</button>
-        <button type="button" class="ghost" id="scrollGames">逛逛目录</button>
+        <button type="button" id="playRandom">随机体验</button>
+        <button type="button" class="ghost" id="scrollGames">浏览全部</button>
       </div>
     </header>
 
     <div class="panel">
       <div class="stats" id="stats">
-        <div class="stat"><b id="statGames">0</b><span>条目</span></div>
-        <div class="stat"><b id="statRecords">0</b><span>有分数</span></div>
+        <div class="stat"><b id="statGames">0</b><span>可用应用</span></div>
+        <div class="stat"><b id="statRecords">0</b><span>本机成绩</span></div>
         <div class="stat"><b id="statBest">—</b><span>今日心情</span></div>
       </div>
+      <div class="zones" id="zones"></div>
+    </div>
+
+    <div class="panel featured" id="featured">
+      <h3>今日精选 <span>编辑挑过的入口</span></h3>
+      <div class="feat-grid" id="featGrid"></div>
     </div>
 
     <div class="panel recent" id="recentWrap" hidden>
-      <h3>最近打开 <span>点一下接着用</span></h3>
+      <h3>最近使用 <span>继续上次</span></h3>
       <div class="recent-list" id="recentList"></div>
     </div>
 
     <div class="panel hall" id="hall">
-      <h3>本机高分 <span>点行可继续</span></h3>
+      <h3>成绩板 <span>仅本机可见</span></h3>
       <div class="hall-list" id="hallList"></div>
     </div>
 
-    <div class="toolbar" id="gamesSec">
+    <div class="toolbar" id="gameSec">
       <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
       <div class="search-wrap">
-        <input class="search" id="search" type="search" placeholder="搜游戏 / 工具 / 玩具…" enterkeyhint="search" autocomplete="off">
+        <input class="search" id="search" type="search" placeholder="搜索名称、分类或用途…" enterkeyhint="search" autocomplete="off">
       </div>
     </div>
 
     <div class="catalog" id="catalog"></div>
 
+    <section class="panel" id="about">
+      <h3>关于本站 <span>这是什么</span></h3>
+      <p style="color:var(--mute);font-size:13px;line-height:1.65;margin-top:8px">han666.online 是个人维护的静态网页站点，目标很简单：在手机或电脑浏览器里，快速打开一批「够用就好」的小应用。它不是应用商店，也不收集账号。</p>
+      <div class="about-grid">
+        <div class="about-card"><h4>本机优先</h4><p>成绩、便签、待办等默认写在浏览器本地存储，不经过服务器账号体系。</p></div>
+        <div class="about-card"><h4>打开即用</h4><p>一个页面收录多类入口：效率工具、解压玩具、氛围小应用，以及经典小游戏。</p></div>
+        <div class="about-card"><h4>持续整理</h4><p>会不定期加新条目、改交互和文案。若某项不好用，优先修体验而不是堆功能。</p></div>
+      </div>
+      <ul class="change-list">
+        <li>已支持游戏 / 工具 / 玩具 / 氛围分类与搜索</li>
+        <li>精选区与分区入口，方便第一次访问</li>
+        <li>自定义指针与轻动效可在右上角开关</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="privacy">
+      <h3>隐私说明 <span>你该知道的</span></h3>
+      <p style="color:var(--mute);font-size:13px;line-height:1.7;margin-top:8px">
+        本站为静态页面，不要求登录。常见数据（如高分、便签、待办、计数）保存在你的浏览器 <code>localStorage</code> 中。清除浏览器站点数据即删除这些记录。音效与动效开关也只影响本机。若你使用自定义域名访问，证书与 HTTPS 由托管方（GitHub Pages）提供。
+      </p>
+    </section>
+
     <div class="quote">
-      <b>小提示</b>：游戏摸鱼，工具救急，玩具解压。分数和笔记都只存在这台设备。
+      <b>使用建议</b>：把常用工具留在「最近使用」；需要安静时去氛围类；只想打发一分钟就开随机体验。
     </div>
 
-    <footer>
-      han666.online · phone web
-      <div class="meta" id="footerMeta"></div>
+    <footer class="site-footer">
+      <div>
+        <strong>han666.online</strong>
+        个人网页工作台 · 静态托管
+        <div class="legal">内容供个人学习与娱乐。第三方素材按各自许可使用。本站不对你的本机数据做云同步。</div>
+        <div class="meta" id="footerMeta"></div>
+      </div>
+      <div>
+        <strong>浏览</strong>
+        <a href="#featured">精选</a>
+        <a href="#gameSec">完整目录</a>
+        <button type="button" class="linkish" data-jump-cat="tools">工具箱</button>
+        <button type="button" class="linkish" data-jump-cat="action">游戏</button>
+      </div>
+      <div>
+        <strong>站点</strong>
+        <a href="#about">关于</a>
+        <a href="#privacy">隐私</a>
+        <a href="https://github.com/HanYiJie/HanYijie.github.io" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </footer>
   </div>
-  <button type="button" class="fab" id="fabRandom" aria-label="随便打开">随便</button>
+  <button type="button" class="fab" id="fabRandom" aria-label="随机体验">随机</button>
 
   <div class="gate" id="gate" aria-hidden="true">
     <div class="gate-card">
@@ -819,10 +964,21 @@
     board: ['c4','ttt','othello','bj','hilo','rps'],
     reflex: ['simon','piano','whack','color','stroop','react','tap10','clicker','stopclk','math','sort','digits'],
     casual: ['hangman','wordle','type','quiz','slots','guess','dice'],
-    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','casefold','uuid','counter','decision'],
-    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark'],
-    chill: ['breath','lantern','noise','palette','bigclock'],
+    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','casefold','uuid','counter','decision','stamp','wordcount','percent','markdown','regex','worldtime','lorem','morse','focus','metronome','coin'],
+    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','scramble'],
+    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain'],
   };
+  const CAT_DESC = {
+    action: '反应快一点的经典玩法',
+    puzzle: '动脑、摆弄、慢慢推进',
+    board: '短对局，适合两人轮流',
+    reflex: '手速与注意力训练',
+    casual: '轻松一点的文字与运气',
+    tools: '日常能用上的小工具',
+    toys: '没目的，图个手感',
+    chill: '放慢一点的氛围页',
+  };
+  const FEATURED = ['notes','timer','snake','2048','breath','draw','passgen','starfield'];
   function catOf(id) {
     for (const [k, arr] of Object.entries(CAT_MAP)) if (arr.includes(id)) return k;
     return 'casual';
@@ -2439,6 +2595,377 @@
   }
 
 
+
+  function playStamp() {
+    const box = toolShell('时间戳', 'Unix 秒 / 毫秒互转');
+    const now = el('div', { className: 'out', text: '' });
+    const inp = el('input', { type: 'text', placeholder: '输入时间戳或日期' });
+    const out = el('div', { className: 'out', text: '' });
+    const paintNow = () => {
+      const d = Date.now();
+      now.textContent = '现在\n' + d + ' ms\n' + Math.floor(d/1000) + ' s\n' + new Date(d).toLocaleString('zh-CN');
+    };
+    paintNow(); const t = setInterval(paintNow, 1000);
+    const go = () => {
+      const v = inp.value.trim();
+      if (!v) return;
+      if (/^\d+$/.test(v)) {
+        let n = +v; if (v.length <= 10) n *= 1000;
+        out.textContent = new Date(n).toLocaleString('zh-CN') + '\nISO ' + new Date(n).toISOString();
+      } else {
+        const d = new Date(v); if (isNaN(+d)) { out.textContent = '无法解析'; return; }
+        out.textContent = d.getTime() + ' ms\n' + Math.floor(d.getTime()/1000) + ' s';
+      }
+    };
+    box.append(now, inp, el('div', { className: 'row' }, [
+      el('button', { className: 'gbtn sp', type: 'button', text: '转换', onClick: go }),
+      el('button', { className: 'gbtn', type: 'button', text: '填入现在', onClick: () => { inp.value = String(Date.now()); go(); } }),
+    ]), out);
+    cleanup = () => clearInterval(t);
+  }
+
+  function playWordcount() {
+    const box = toolShell('字数统计', '中英混合也行');
+    const ta = el('textarea', { placeholder: '粘贴文本…' });
+    const out = el('div', { className: 'out', text: '' });
+    const calc = () => {
+      const s = ta.value;
+      const chars = s.length;
+      const noSpace = s.replace(/\s/g,'').length;
+      const words = (s.trim().match(/[A-Za-z0-9_]+|[\u4e00-\u9fff]/g) || []).length;
+      const lines = s ? s.split(/\n/).length : 0;
+      out.textContent = '字符 ' + chars + '\n不含空白 ' + noSpace + '\n词/字约 ' + words + '\n行 ' + lines;
+    };
+    ta.oninput = calc; box.append(ta, out); calc();
+  }
+
+  function playPercent() {
+    const box = toolShell('百分比', '占比 / 增减');
+    const a = el('input', { type: 'number', value: '25' });
+    const b = el('input', { type: 'number', value: '200' });
+    const out = el('div', { className: 'out', text: '' });
+    const calc = () => {
+      const x=+a.value, y=+b.value;
+      out.textContent = x + ' 是 ' + y + ' 的 ' + (y ? ((x/y)*100).toFixed(2) : '—') + '%\n' +
+        y + ' 的 ' + x + '% = ' + ((y*x)/100).toFixed(2) + '\n从 ' + x + ' 到 ' + y + ' 变化 ' + (x ? (((y-x)/x)*100).toFixed(2) : '—') + '%';
+    };
+    a.oninput = b.oninput = calc;
+    box.append(el('div', {}, [el('label',{text:'A'}), a]), el('div', {}, [el('label',{text:'B'}), b]), out); calc();
+  }
+
+  function playMarkdown() {
+    const box = toolShell('Markdown', '极简预览（标题/粗体/代码）');
+    const ta = el('textarea', { placeholder: '# 标题\n**粗体** 与 `code`' });
+    ta.value = '# han666\n\n这是 **本机** 预览。\n\n- 条目一\n- 条目二\n\n`code`';
+    const out = el('div', { className: 'out', html: '' });
+    out.style.whiteSpace = 'normal';
+    const render = () => {
+      let s = ta.value
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/^### (.*)$/gm,'<h3>$1</h3>')
+        .replace(/^## (.*)$/gm,'<h2>$1</h2>')
+        .replace(/^# (.*)$/gm,'<h1>$1</h1>')
+        .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+        .replace(/`([^`]+)`/g,'<code>$1</code>')
+        .replace(/^\- (.*)$/gm,'<li>$1</li>')
+        .replace(/\n/g,'<br>');
+      out.innerHTML = s;
+    };
+    ta.oninput = render; box.append(ta, out); render();
+  }
+
+  function playRegex() {
+    const box = toolShell('正则测试', '本机匹配，不上传');
+    const pat = el('input', { type: 'text', value: 'han\\d+' });
+    const flags = el('input', { type: 'text', value: 'gi' });
+    const ta = el('textarea', {}); ta.value = 'han666 and HAN777';
+    const out = el('div', { className: 'out', text: '' });
+    const run = () => {
+      try {
+        const re = new RegExp(pat.value, flags.value);
+        const m = ta.value.match(re);
+        out.textContent = m ? ('匹配 ' + m.length + ' 处\n' + m.join('\n')) : '无匹配';
+      } catch(e) { out.textContent = String(e.message || e); }
+    };
+    ;[pat, flags, ta].forEach(n => n.addEventListener('input', run));
+    box.append(el('div', {}, [el('label',{text:'模式'}), pat]), el('div', {}, [el('label',{text:'标志'}), flags]), ta, out); run();
+  }
+
+  function playWorldtime() {
+    const box = toolShell('世界时钟', '常用城市（固定时区偏移）');
+    const zones = [
+      ['北京', 8], ['东京', 9], ['德里', 5.5], ['莫斯科', 3], ['柏林', 1], ['伦敦', 0], ['纽约', -5], ['洛杉矶', -8],
+    ];
+    const out = el('div', { className: 'out', text: '' });
+    const paint = () => {
+      const now = Date.now();
+      out.textContent = zones.map(([name, off]) => {
+        const d = new Date(now + off*3600*1000 + new Date().getTimezoneOffset()*60000);
+        return name.padEnd(4, '　') + ' ' + d.toISOString().slice(11,19);
+      }).join('\n');
+    };
+    paint(); const t = setInterval(paint, 1000);
+    box.append(out);
+    cleanup = () => clearInterval(t);
+  }
+
+  function playLorem() {
+    const box = toolShell('占位文案', '生成一点废话');
+    const words = '项目 进度 同步 对齐 闭环 颗粒度 抓手 链路 沉淀 赋能 心智 路径 场景 体验 方案 验证 迭代 里程碑 风险 资源'.split(' ');
+    const out = el('div', { className: 'out', text: '' });
+    const gen = () => {
+      const n = 40 + (Math.random()*40|0);
+      let s = '';
+      for (let i=0;i<n;i++) s += words[Math.random()*words.length|0] + (i%8===7 ? '。' : '');
+      out.textContent = s;
+    };
+    box.append(el('button', { className: 'gbtn sp', type: 'button', text: '生成', onClick: gen }),
+      el('button', { className: 'gbtn', type: 'button', text: '复制', onClick: () => copyText(out.textContent) }), out);
+    gen();
+  }
+
+  function playMorse() {
+    const box = toolShell('摩斯电码', '字母数字互转');
+    const map = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'};
+    const inv = Object.fromEntries(Object.entries(map).map(([k,v]) => [v,k]));
+    const ta = el('textarea', { placeholder: 'HELLO 或 .... . .-.. .-.. ---' });
+    const out = el('div', { className: 'out', text: '' });
+    box.append(ta, el('div', { className: 'row' }, [
+      el('button', { className: 'gbtn sp', type: 'button', text: '→ 电码', onClick: () => {
+        out.textContent = ta.value.toUpperCase().split('').map(ch => ch===' ' ? '/' : (map[ch] || ch)).join(' ');
+      }}),
+      el('button', { className: 'gbtn', type: 'button', text: '→ 文本', onClick: () => {
+        out.textContent = ta.value.trim().split(/\s+/).map(tok => tok==='/' ? ' ' : (inv[tok] || '?')).join('');
+      }}),
+    ]), out);
+  }
+
+  function playFocus() {
+    const box = toolShell('专注钟', '25 分钟一轮');
+    let left = 25*60, timer=null;
+    const out = el('div', { className: 'out big', text: '25:00' });
+    const fmt = n => String(n).padStart(2,'0');
+    const paint = () => { out.textContent = fmt((left/60)|0) + ':' + fmt(left%60); };
+    const stop = () => { clearInterval(timer); timer=null; };
+    const start = el('button', { className: 'gbtn sp', type: 'button', text: '开始专注' });
+    start.onclick = () => {
+      if (timer) { stop(); start.textContent='开始专注'; return; }
+      start.textContent='暂停';
+      timer = setInterval(() => { left--; paint(); if (left<=0){ stop(); start.textContent='开始专注'; try{navigator.vibrate&&navigator.vibrate([80,40,80]);}catch{} } }, 1000);
+    };
+    box.append(out, el('div', { className: 'row' }, [
+      start,
+      el('button', { className: 'gbtn', type: 'button', text: '复位', onClick: () => { stop(); left=25*60; paint(); start.textContent='开始专注'; } }),
+    ]));
+    paint(); cleanup = () => stop();
+  }
+
+  function playMetronome() {
+    const box = toolShell('节拍器', 'WebAudio 嘀嗒');
+    let ctxA=null, timer=null, bpm=100;
+    const out = el('div', { className: 'out big', text: '100' });
+    const range = el('input', { type: 'range', min:'40', max:'208', value:'100' });
+    range.oninput = () => { bpm=+range.value; out.textContent=String(bpm); };
+    const click = () => {
+      if (!ctxA) ctxA = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.frequency.value = 1000; g.gain.value = 0.05;
+      o.connect(g); g.connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime+0.05);
+    };
+    const stop = () => { clearInterval(timer); timer=null; };
+    const btn = el('button', { className: 'gbtn sp', type: 'button', text: '开始' });
+    btn.onclick = () => {
+      if (timer) { stop(); btn.textContent='开始'; return; }
+      btn.textContent='停止'; click();
+      timer = setInterval(click, Math.max(50, 60000/bpm));
+      // adjust interval when bpm changes roughly by restart
+    };
+    box.append(out, range, btn);
+    cleanup = () => { stop(); try{ctxA&&ctxA.close();}catch{} };
+  }
+
+  function playCoin() {
+    const box = toolShell('抛硬币', '正面 / 反面');
+    const out = el('div', { className: 'out big', text: '?' });
+    out.style.fontSize = '64px';
+    const btn = el('button', { className: 'gbtn sp', type: 'button', text: '抛一次' });
+    btn.onclick = () => {
+      let i=0; const t=setInterval(()=>{ out.textContent = i++%2 ? '反' : '正'; }, 50);
+      setTimeout(()=>{ clearInterval(t); out.textContent = Math.random()<0.5 ? '正' : '反'; }, 700);
+    };
+    box.append(out, btn);
+  }
+
+  function playBalls() {
+    openArena('弹球池', '拖一下搅动');
+    const canvas = el('canvas', { className: 'sand-board', width:'360', height:'420' });
+    arenaBody.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const balls = Array.from({length:18}, () => ({
+      x: 40+Math.random()*280, y: 40+Math.random()*200,
+      vx: (Math.random()-.5)*2.5, vy: (Math.random()-.5)*2.5,
+      r: 8+Math.random()*10, hue: Math.random()*360
+    }));
+    let raf;
+    const loop = () => {
+      ctx.fillStyle='rgba(8,10,14,.25)'; ctx.fillRect(0,0,360,420);
+      balls.forEach(b => {
+        b.vy += 0.05; b.x += b.vx; b.y += b.vy;
+        if (b.x<b.r||b.x>360-b.r) b.vx*=-0.95;
+        if (b.y<b.r||b.y>420-b.r) { b.vy*=-0.92; b.y=Math.min(420-b.r, Math.max(b.r,b.y)); }
+        ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+        ctx.fillStyle='hsla('+b.hue+',80%,60%,.9)'; ctx.fill();
+      });
+      raf=requestAnimationFrame(loop);
+    };
+    loop();
+    canvas.onpointermove = (e) => {
+      if (e.buttons===0) return;
+      const r=canvas.getBoundingClientRect();
+      const x=(e.clientX-r.left)*(360/r.width), y=(e.clientY-r.top)*(420/r.height);
+      balls.forEach(b => { b.vx += (x-b.x)*0.0008; b.vy += (y-b.y)*0.0008; });
+    };
+    cleanup = () => cancelAnimationFrame(raf);
+  }
+
+  function playRipple() {
+    openArena('水波', '点击荡开');
+    const canvas = el('canvas', { className: 'sand-board', width:'360', height:'420' });
+    arenaBody.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let ripples=[], raf;
+    const loop = () => {
+      ctx.fillStyle='rgba(6,12,20,.22)'; ctx.fillRect(0,0,360,420);
+      ripples.forEach(r => {
+        r.r += 2.2; r.a *= 0.965;
+        ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2);
+        ctx.strokeStyle='rgba(125,211,252,'+r.a+')'; ctx.lineWidth=2; ctx.stroke();
+      });
+      ripples = ripples.filter(r => r.a > 0.03);
+      raf=requestAnimationFrame(loop);
+    };
+    loop();
+    canvas.onclick = (e) => {
+      const r=canvas.getBoundingClientRect();
+      ripples.push({ x:(e.clientX-r.left)*(360/r.width), y:(e.clientY-r.top)*(420/r.height), r:4, a:0.9 });
+    };
+    cleanup = () => cancelAnimationFrame(raf);
+  }
+
+  function playMatrix() {
+    openArena('字符雨', '经典绿雨');
+    const canvas = el('canvas', { className: 'sand-board', width:'360', height:'420' });
+    arenaBody.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const cols = 24, drops = Array(cols).fill(1);
+    const chars = 'ﾊﾐﾋｰｳｼﾅﾓﾆﾗ012345789ｱｶｻﾀﾅHAM666';
+    let raf;
+    const loop = () => {
+      ctx.fillStyle='rgba(0,0,0,.08)'; ctx.fillRect(0,0,360,420);
+      ctx.fillStyle='#34d399'; ctx.font='14px monospace';
+      drops.forEach((y,i) => {
+        const t = chars[(Math.random()*chars.length)|0];
+        ctx.fillText(t, i*15, y*16);
+        if (y*16 > 420 && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+      });
+      raf=requestAnimationFrame(loop);
+    };
+    loop(); cleanup = () => cancelAnimationFrame(raf);
+  }
+
+  function playScramble() {
+    const box = toolShell('文字扰码', '看着它自己跳');
+    const phrases = ['保持专注','喝口水吧','先完成再完美','han666','还好吗','出去走走'];
+    const out = el('div', { className: 'out big', text: '' });
+    out.style.fontSize='28px';
+    let target = phrases[0], frame=0, timer;
+    const scramble = () => {
+      frame++;
+      const prog = Math.min(1, frame/40);
+      out.textContent = [...target].map((ch,i) => i < prog*target.length ? ch : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.random()*26|0]).join('');
+      if (prog>=1) { clearInterval(timer); setTimeout(next, 900); }
+    };
+    const next = () => { target = phrases[Math.random()*phrases.length|0]; frame=0; timer=setInterval(scramble, 30); };
+    next();
+    box.append(out, el('button', { className: 'gbtn', type: 'button', text: '换一句', onClick: () => { clearInterval(timer); next(); } }));
+    cleanup = () => clearInterval(timer);
+  }
+
+  function playStarfield() {
+    openArena('星空', '轻轻移动视角');
+    const canvas = el('canvas', { className: 'sand-board', width:'360', height:'420' });
+    arenaBody.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const stars = Array.from({length:120}, () => ({ x:Math.random()*360, y:Math.random()*420, z:Math.random()*3+0.2 }));
+    let mx=180, my=210, raf;
+    const loop = () => {
+      ctx.fillStyle='#05070c'; ctx.fillRect(0,0,360,420);
+      stars.forEach(s => {
+        const dx=(s.x-mx)/80, dy=(s.y-my)/80;
+        s.x += dx*s.z*0.2; s.y += dy*s.z*0.2;
+        if (s.x<0)s.x=360; if(s.x>360)s.x=0; if(s.y<0)s.y=420; if(s.y>420)s.y=0;
+        ctx.fillStyle='rgba(255,255,255,'+(0.35+s.z/4)+')';
+        ctx.fillRect(s.x, s.y, s.z, s.z);
+      });
+      raf=requestAnimationFrame(loop);
+    };
+    loop();
+    canvas.onpointermove = (e) => { const r=canvas.getBoundingClientRect(); mx=(e.clientX-r.left)*(360/r.width); my=(e.clientY-r.top)*(420/r.height); };
+    cleanup = () => cancelAnimationFrame(raf);
+  }
+
+  function playQuotes() {
+    const box = toolShell('语录卡片', '本机随机，不联网');
+    const list = [
+      ['先做完，再做好。', '工作台'],
+      ['休息也是进度的一部分。', '节奏'],
+      ['小步前进，比完美计划管用。', '行动'],
+      ['你不需要每天都爆发。', '稳定'],
+      ['把难事拆小，就没那么难。', '方法'],
+      ['保存体力，也是一种策略。', '长期'],
+      ['打开这个站，就算打卡成功。', 'han666'],
+    ];
+    const out = el('div', { className: 'out', text: '' });
+    out.style.fontSize='18px'; out.style.lineHeight='1.6';
+    const go = () => { const [q,t]=list[Math.random()*list.length|0]; out.textContent = '「'+q+'」\n— '+t; };
+    box.append(out, el('button', { className: 'gbtn sp', type: 'button', text: '换一条', onClick: go }));
+    go();
+  }
+
+  function playRain() {
+    openArena('雨声屏', '看雨，可选嘀嗒');
+    const canvas = el('canvas', { className: 'sand-board', width:'360', height:'420' });
+    arenaBody.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const drops = Array.from({length:80}, () => ({ x:Math.random()*360, y:Math.random()*420, v:4+Math.random()*6, len:8+Math.random()*12 }));
+    let raf, audio=null, node=null;
+    const loop = () => {
+      ctx.fillStyle='rgba(8,12,20,.35)'; ctx.fillRect(0,0,360,420);
+      ctx.strokeStyle='rgba(150,180,220,.55)'; ctx.lineWidth=1;
+      drops.forEach(d => {
+        ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x, d.y+d.len); ctx.stroke();
+        d.y += d.v; if (d.y>420) { d.y=-10; d.x=Math.random()*360; }
+      });
+      raf=requestAnimationFrame(loop);
+    };
+    loop();
+    const btn = el('button', { className: 'gbtn', type: 'button', text: '雨声：关' });
+    btn.onclick = async () => {
+      if (audio) { try{node.stop(); audio.close();}catch{} audio=null; node=null; btn.textContent='雨声：关'; return; }
+      audio = new (window.AudioContext||window.webkitAudioContext)();
+      const buffer = audio.createBuffer(1, audio.sampleRate*2, audio.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i=0;i<data.length;i++) data[i] = (Math.random()*2-1)*0.15;
+      node = audio.createBufferSource(); node.buffer=buffer; node.loop=true;
+      const g=audio.createGain(); g.gain.value=0.2; node.connect(g); g.connect(audio.destination); node.start();
+      btn.textContent='雨声：开';
+    };
+    arenaBody.appendChild(btn);
+    cleanup = () => { cancelAnimationFrame(raf); try{node&&node.stop(); audio&&audio.close();}catch{} };
+  }
+
+
   LIST = [
     { id: 'snake', name: '贪吃蛇', ico: '🐍', run: playSnake },
     { id: 'tetris', name: '方块', ico: '🟦', run: playTetris },
@@ -2515,10 +3042,30 @@
     { id: 'noise', name: '白噪音', ico: '📻', tag: '氛围', run: playNoise },
     { id: 'palette', name: '配色', ico: '🌈', tag: '氛围', run: playPalette },
     { id: 'bigclock', name: '大时钟', ico: '🕰️', tag: '氛围', run: playBigclock },
+    { id: 'stamp', name: '时间戳', ico: '🕒', tag: '工具', run: playStamp },
+    { id: 'wordcount', name: '字数', ico: '🔤', tag: '工具', run: playWordcount },
+    { id: 'percent', name: '百分比', ico: '%', tag: '工具', run: playPercent },
+    { id: 'markdown', name: 'MD预览', ico: 'MD', tag: '工具', run: playMarkdown },
+    { id: 'regex', name: '正则', ico: '.*', tag: '工具', run: playRegex },
+    { id: 'worldtime', name: '世界钟', ico: '🌍', tag: '工具', run: playWorldtime },
+    { id: 'lorem', name: '占位文', ico: '📄', tag: '工具', run: playLorem },
+    { id: 'morse', name: '摩斯码', ico: '📡', tag: '工具', run: playMorse },
+    { id: 'focus', name: '专注钟', ico: '🍅', tag: '工具', run: playFocus },
+    { id: 'metronome', name: '节拍器', ico: '🥁', tag: '工具', run: playMetronome },
+    { id: 'coin', name: '抛硬币', ico: '🪙', tag: '工具', run: playCoin },
+    { id: 'balls', name: '弹球池', ico: '⚪', tag: '玩具', run: playBalls },
+    { id: 'ripple', name: '水波', ico: '💧', tag: '玩具', run: playRipple },
+    { id: 'matrix', name: '字符雨', ico: '🟩', tag: '玩具', run: playMatrix },
+    { id: 'scramble', name: '扰码', ico: 'ABC', tag: '玩具', run: playScramble },
+    { id: 'starfield', name: '星空', ico: '🌌', tag: '氛围', run: playStarfield },
+    { id: 'quotes', name: '语录', ico: '💬', tag: '氛围', run: playQuotes },
+    { id: 'rain', name: '雨声屏', ico: '🌧️', tag: '氛围', run: playRain },
+
 
   ];
 
   LIST.forEach(g => { g.cat = catOf(g.id); });
+  bindSiteNav();
 
   function records() {
     return LIST.map(g => ({ ...g, best: BEST(g.id) })).filter(g => g.best > 0).sort((a,b) => b.best - a.best);
@@ -2564,8 +3111,12 @@
       return;
     }
     if (filterCat !== 'all' || filterQ) {
+      const label = filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '');
       const sec = el('div', { className: 'sec' }, [
-        el('strong', { text: filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '') }),
+        el('div', {}, [
+          el('strong', { text: label }),
+          filterCat !== 'all' && !filterQ ? el('span', { className: 'sec-desc', text: CAT_DESC[filterCat] || '' }) : '',
+        ].filter(Boolean)),
         el('span', { text: items.length + ' / ' + LIST.length }),
       ]);
       const grid = el('div', { className: 'games' });
@@ -2579,7 +3130,7 @@
       if (!group.length) return;
       const block = el('div', { className: 'cat-block', id: 'cat-' + c.id });
       block.appendChild(el('div', { className: 'sec' }, [
-        el('strong', { text: c.label }),
+        el('div', {}, [el('strong', { text: c.label }), el('span', { className: 'sec-desc', text: CAT_DESC[c.id] || '' })]),
         el('span', { text: group.length + ' items' }),
       ]));
       const grid = el('div', { className: 'games' });
@@ -2588,8 +3139,68 @@
       catalogEl.appendChild(block);
     });
   }
+
+  function byId(id) { return LIST.find(g => g.id === id); }
+  function renderZones() {
+    const host = document.getElementById('zones');
+    if (!host) return;
+    host.innerHTML = '';
+    const zones = [
+      { cat: 'tools', title: '效率工具', desc: '换算、便签、计时与文本处理', tip: '去工具' },
+      { cat: 'action', title: '小游戏', desc: '经典短局，适合摸鱼一分钟', tip: '去游戏' },
+      { cat: 'toys', title: '解压玩具', desc: '涂鸦、流沙、泡泡与转盘', tip: '去玩具' },
+      { cat: 'chill', title: '氛围', desc: '呼吸、白噪音、星空与语录', tip: '去氛围' },
+    ];
+    zones.forEach(z => {
+      const n = LIST.filter(g => g.cat === z.cat || (z.cat === 'action' && ['action','puzzle','board','reflex','casual'].includes(g.cat))).length;
+      const b = el('button', { className: 'zone', type: 'button' }, [
+        el('strong', { text: z.title }),
+        el('span', { text: z.desc }),
+        el('em', { text: z.tip + ' · ' + n }),
+      ]);
+      b.onclick = () => {
+        filterCat = z.cat === 'action' ? 'all' : z.cat;
+        if (z.cat === 'action') filterCat = 'action';
+        filterQ = '';
+        searchEl.value = '';
+        renderFilters(); renderCatalog();
+        document.getElementById('gameSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      host.appendChild(b);
+    });
+  }
+  function renderFeatured() {
+    const host = document.getElementById('featGrid');
+    if (!host) return;
+    host.innerHTML = '';
+    FEATURED.map(byId).filter(Boolean).forEach(g => {
+      const b = el('button', { className: 'feat', type: 'button' }, [
+        el('div', { className: 'fi', text: g.ico }),
+        el('div', {}, [
+          el('b', { text: g.name }),
+          el('small', { text: (g.tag || CATS.find(c => c.id === g.cat)?.label || '') + ' · 点开即用' }),
+        ]),
+      ]);
+      b.onclick = () => launch(g);
+      host.appendChild(b);
+    });
+  }
+  function bindSiteNav() {
+    document.querySelectorAll('[data-jump-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterCat = btn.getAttribute('data-jump-cat');
+        filterQ = '';
+        searchEl.value = '';
+        renderFilters(); renderCatalog();
+        document.getElementById('gameSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
   function refreshChrome() {
     document.getElementById('statGames').textContent = String(LIST.length);
+    renderZones();
+    renderFeatured();
     const rec = records();
     document.getElementById('statRecords').textContent = String(rec.length);
     document.getElementById('statBest').textContent = dayMood();
