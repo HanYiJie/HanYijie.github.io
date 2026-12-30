@@ -566,11 +566,12 @@
 <script>
 /* —— 奶龙全套鼠标：素材来自 waverlose/NAIWA-cursors (MIT)，同目录 nailong-cur/ —— */
 (function () {
+  // CSS url() is resolved against the document URL, so keep paths relative.
+  // (Absolute base from location.href breaks on https://han666.online without a trailing slash.)
   const fine = matchMedia('(pointer: fine)').matches;
   if (!fine) return;
 
-  const base = location.href.replace(/[#?].*$/, '').replace(/[^/]+$/, '') || './';
-  const root = base + 'nailong-cur/';
+  const root = 'nailong-cur/';
 
   const meta = {
     def:  { f: 'def.png', x: 12, y: 10, fb: 'default' },
@@ -584,8 +585,8 @@
     ns:   { f: 'ns.png', x: 32, y: 32, fb: 'ns-resize' },
     nwse: { f: 'nwse.png', x: 32, y: 32, fb: 'nwse-resize' },
     nesw: { f: 'nesw.png', x: 32, y: 32, fb: 'nesw-resize' },
-    wait: { f: 'wait.gif', x: 32, y: 32, fb: 'wait' },
-    progress: { f: 'progress.gif', x: 32, y: 32, fb: 'progress' },
+    wait: { f: 'wait.png', x: 32, y: 32, fb: 'wait' },
+    progress: { f: 'progress.png', x: 32, y: 32, fb: 'progress' },
     grab: { f: 'grab.png', x: 32, y: 9, fb: 'grab' },
     grabbing: { f: 'grabbing.png', x: 32, y: 9, fb: 'grabbing' },
     copy: { f: 'ptr.png', x: 32, y: 9, fb: 'copy' },
