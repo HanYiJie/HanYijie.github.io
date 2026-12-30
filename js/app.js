@@ -63,19 +63,19 @@
     { id: 'casual', label: '休闲' },
   ];
   const CAT_MAP = {
-    action: ['snake','tetris','flappy','breakout','pong','dodge','invader','runner','doodle','bounce','catch','stack','balloon','aim','shrink'],
-    puzzle: ['2048','slide','match3','lights','memory','mines','peg','maze','sudoku','life'],
-    board: ['c4','ttt','othello','bj','hilo','rps'],
-    reflex: ['simon','piano','whack','color','stroop','react','tap10','clicker','stopclk','math','sort','digits'],
-    casual: ['hangman','wordle','type','quiz','slots','guess','dice'],
-    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','casefold','uuid','counter','decision','stamp','wordcount','percent','markdown','regex','worldtime','lorem','morse','focus','metronome','coin','bmi','rmbupper','urlcodec','slugify','randnum','randpick','validate','daysbetween','tipcalc','loan','binhex','htmlent','linetools','difftext','strength','uuidbatch','cronish','colorcontrast2','jwtlook','ascii','roman','prime','hashlite','clipboard','weekday','progressbar','invoice','morsebeep'],
-    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','scramble','wrap','pendulum','orbit2','fireworks','flipcard','shake','typewriter','mirror'],
+    action: ['snake','tetris','flappy','breakout','pong','invader','runner'],
+    puzzle: ['2048','slide','match3','lights','memory','mines','maze','sudoku'],
+    board: ['c4','ttt','othello','bj','rps'],
+    reflex: ['simon','piano','whack','color','stroop','react','math'],
+    casual: ['hangman','wordle','type','guess'],
+    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','uuid','stamp','wordcount','markdown','regex','worldtime','morse','focus','focuskit','journal','bmi','rmbupper','urlcodec','randnum','daysbetween','binhex','linetools','difftext','colorcontrast2','jwtlook'],
+    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','pendulum','orbit2','fireworks'],
     langteng: ['rizhi-filter'],
-    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain','snow','candle','waves','orbit','fireplace','aquarium'],
+    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain','snow','waves','fireplace','aquarium'],
     links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-product','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
   };
   const CAT_DESC = {
-    tools: '换算、文本、计时与日常小工具',
+    tools: '换算、便签、专注套件与日常小工具',
     langteng: '外勤日志筛选等郎腾工具',
     links: '常用网站一键跳转（新标签打开）',
     toys: '动手玩一下，不记成绩也行',
@@ -88,7 +88,72 @@
     casual: '文字与运气向的轻松局',
   };
   const PLAY_CATS = new Set(['action','puzzle','board','reflex','casual']);
-  const FEATURED = ['notes','timer','passgen','todo'];
+  const FEATURED = ['notes','journal','focuskit','timer','todo'];
+  const FAV_KEY = 'han666-favs';
+  const FAV_MAX = 8;
+  function favIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
+      if (Array.isArray(raw)) return raw.filter((id) => typeof id === 'string').slice(0, FAV_MAX);
+    } catch {}
+    return FEATURED.slice();
+  }
+  function setFavIds(ids) {
+    const next = [...new Set(ids)].slice(0, FAV_MAX);
+    localStorage.setItem(FAV_KEY, JSON.stringify(next));
+    return next;
+  }
+  function isFav(id) { return favIds().includes(id); }
+  function toggleFav(id) {
+    let ids = favIds();
+    if (ids.includes(id)) ids = ids.filter((x) => x !== id);
+    else {
+      if (ids.length >= FAV_MAX) {
+        if (FX && FX.toast) FX.toast('桌面最多 ' + FAV_MAX + ' 个');
+        return ids;
+      }
+      ids = [id, ...ids];
+    }
+    setFavIds(ids);
+    refreshChrome();
+    renderCatalog();
+    return ids;
+  }
+  function hasCustomFavs() {
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      if (raw == null) return false;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr);
+    } catch {
+      return false;
+    }
+  }
+  function deskIds() {
+    const fav = favIds().filter((id) => LIST.some((g) => g.id === id));
+    return fav.length ? fav : FEATURED.filter((id) => LIST.some((g) => g.id === id));
+  }
+  function activeAppId() {
+    try {
+      const q = new URLSearchParams(location.search).get('app');
+      if (q) return q;
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h && h !== 'zonesPanel' && h !== 'gameSec' && h !== 'brand') return h;
+    } catch {}
+    return '';
+  }
+  function setAppDeepLink(id) {
+    try {
+      const url = new URL(location.href);
+      if (id) {
+        url.searchParams.set('app', id);
+        url.hash = '';
+      } else {
+        url.searchParams.delete('app');
+      }
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {}
+  }
   function catOf(id) {
     for (const [k, arr] of Object.entries(CAT_MAP)) if (arr.includes(id)) return k;
     return 'tools';
@@ -108,25 +173,46 @@
     if (!url) return;
     window.open(url, '_blank', 'noopener,noreferrer');
   }
-  function markOf(g) {
-    if (g.mark) return g.mark;
-    const map = {
-      calc:'计', 'rizhi-filter':'筛', timer:'时', passgen:'密', colorpick:'色', units:'换', b64:'码', jsonfmt:'{}', notes:'笔', todo:'待',
-      casefold:'Aa', uuid:'ID', counter:'数', decision:'或', stamp:'戳', wordcount:'字', percent:'%', markdown:'MD',
-      regex:'.*', worldtime:'钟', lorem:'文', morse:'摩', focus:'专', metronome:'拍', coin:'币',
-      draw:'绘', sand:'沙', bubbles:'泡', wheel:'转', confetti:'彩', pixels:'点', spark:'芒', balls:'球',
-      ripple:'波', matrix:'阵', scramble:'扰', breath:'息', lantern:'灯', noise:'声', palette:'配',
-      bigclock:'钟', starfield:'空', quotes:'语', rain:'雨',
-      snake:'蛇', tetris:'块', flappy:'鸟', breakout:'砖', '2048':'数', pong:'乒', dodge:'躲',
-      bmi:'体', rmbupper:'元', urlcodec:'链', slugify:'SL', randnum:'随', randpick:'抽', validate:'验',
-      daysbetween:'日', tipcalc:'小费', loan:'贷', binhex:'进制', htmlent:'<>', linetools:'行', difftext:'差',
-      strength:'强', uuidbatch:'批', cronish:'CR', colorcontrast2:'比', jwtlook:'JW', ascii:'AS', roman:'罗',
-      prime:'质', hashlite:'哈希', clipboard:'贴', weekday:'周', progressbar:'度', invoice:'票', morsebeep:'嘀',
-      wrap:'膜', pendulum:'摆', orbit2:'轨', fireworks:'焰', flipcard:'翻', shake:'震', typewriter:'机', mirror:'镜',
-      snow:'雪', candle:'烛', waves:'浪', orbit:'环', fireplace:'火', aquarium:'鱼'
-    };
-    if (map[g.id]) return map[g.id];
-    return String(g.name || g.id || '?').replace(/\s/g,'').slice(0,1);
+  const ICO = {
+    'rizhi-filter':'📦', hoop:'🏀', pulse:'◎', ribbon:'✧',
+    snake:'🐍', tetris:'🟦', flappy:'🐦', breakout:'🧱', pong:'🏓', dodge:'☄️', invader:'👾', runner:'🏃',
+    doodle:'🦘', bounce:'⚽', catch:'🪙', stack:'🏙️', balloon:'🎈', aim:'🏀', shrink:'⭕',
+    '2048':'🔢', slide:'🧩', match3:'🍬', lights:'💡', memory:'🃏', mines:'💣', peg:'⚪', maze:'🗺️',
+    sudoku:'4️⃣', life:'🧬', c4:'🟡', ttt:'❎', othello:'⚫', bj:'🂡', hilo:'🃏', rps:'✊',
+    simon:'🎵', piano:'🎹', whack:'🐹', color:'🎨', stroop:'🧠', react:'⚡', tap10:'👆', clicker:'🖱️',
+    stopclk:'⏱️', math:'➗', sort:'📶', digits:'📲', hangman:'🔤', wordle:'🟩', type:'⌨️', quiz:'❓',
+    slots:'🎰', guess:'❔', dice:'🎲',
+    calc:'🧮', timer:'⏱️', passgen:'🔐', colorpick:'🎨', units:'📐', b64:'🧬', jsonfmt:'🧾', notes:'📝',
+    todo:'✅', uuid:'🪪', stamp:'🕒', wordcount:'✍️', markdown:'📑', regex:'🔍', worldtime:'🌍', morse:'📡', focus:'🍅', focuskit:'🧘', journal:'📓', bmi:'⚖️', rmbupper:'💴', urlcodec:'🔗', randnum:'🎲', daysbetween:'📅', binhex:'🔢',
+    linetools:'📋', difftext:'🔀', colorcontrast2:'◐', jwtlook:'🔑',
+    draw:'✏️', sand:'⌛', bubbles:'🫧', wheel:'🎡', confetti:'🎉', pixels:'🟦', spark:'✨', balls:'⚪',
+    ripple:'💧', matrix:'🟩', scramble:'🔀', wrap:'🫧', pendulum:'🕰️', orbit2:'🪐', fireworks:'🎆', shake:'📳', typewriter:'⌨️', mirror:'🪞',
+    breath:'🌬️', lantern:'🏮', noise:'📻', palette:'🌈', bigclock:'🕰️', starfield:'🌌', quotes:'💬',
+    rain:'🌧️', snow:'❄️', candle:'🕯️', waves:'🌊', orbit:'🪐', fireplace:'🔥', aquarium:'🐠',
+    'nav-baidu':'🔍', 'nav-google':'🔎', 'nav-bing':'🅱️', 'nav-bili':'📺', 'nav-zhihu':'💭',
+    'nav-weibo':'📱', 'nav-douyin':'🎵', 'nav-xhs':'📕', 'nav-github':'🐙', 'nav-gitee':'🪺',
+    'nav-npm':'📦', 'nav-mdn':'📘', 'nav-so':'💬', 'nav-juejin':'⛏️', 'nav-csdn':'💻',
+    'nav-runoob':'🐣', 'nav-leetcode':'🧠', 'nav-cf':'⚔️', 'nav-wiki':'📚', 'nav-translate':'🌐',
+    'nav-maps':'🗺️', 'nav-weather':'⛅', 'nav-12306':'🚄', 'nav-kuaidi':'📦', 'nav-taobao':'🛒',
+    'nav-jd':'🛍️', 'nav-pdd':'🧡', 'nav-ymusic':'🎧', 'nav-ytb':'▶️', 'nav-x':'𝕏',
+    'nav-reddit':'🤖', 'nav-ph':'🚀', 'nav-chatgpt':'🤖', 'nav-claude':'✨', 'nav-grok':'⚡',
+    'nav-gemini':'💎', 'nav-notion':'🗒️', 'nav-figma':'🎨', 'nav-canva':'🖌️', 'nav-iconfont':'✳️',
+    'nav-unsplash':'📷', 'nav-pexels':'📸', 'nav-coolors':'🎨', 'nav-regex101':'🔍', 'nav-jsoncn':'{ }',
+    'nav-caniuse':'✅', 'nav-bundle':'📉', 'nav-archive':'🏛️', 'nav-wayback':'⏪', 'nav-speed':'⚡',
+    'nav-ip':'🛰️', 'nav-timeis':'🕒', 'nav-wolfram':'∫', 'nav-oeis':'∑', 'nav-arxiv':'📄',
+    'nav-v2ex':'💬', 'nav-sspai':'✍️', 'nav-36kr':'📰', 'nav-hackernews':'🟧', 'nav-product':'📌',
+    'nav-dribbble':'🏀', 'nav-behance':'🎨', 'nav-codepen':'✒️', 'nav-jsfiddle':'🎻', 'nav-replit':'▶️',
+    'nav-stackoverflow':'💬', 'nav-gitlab':'🦊', 'nav-docker':'🐳', 'nav-kaggle':'📊',
+    'nav-huggingface':'🤗', 'nav-papers':'📑', 'nav-zhihu-daily':'📰',
+  };
+  function iconGlyph(g) {
+    if (!g) return '✦';
+    if (ICO[g.id]) return ICO[g.id];
+    const raw = g.ico || g.mark || '';
+    // keep existing emoji / symbol icons; drop plain CJK/latin text marks
+    if (raw && !/^[\u4e00-\u9fffA-Za-z0-9.%<>.*{}()\s]+$/.test(raw)) return raw;
+    if (raw && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw)) return raw;
+    return '✦';
   }
   function recentIds() {
     try { return JSON.parse(localStorage.getItem('han666-recent') || '[]'); } catch { return []; }
@@ -135,30 +221,60 @@
     const next = [id, ...recentIds().filter(x => x !== id)].slice(0, 8);
     localStorage.setItem('han666-recent', JSON.stringify(next));
   }
+  let launchBusy = false;
   function launch(g) {
-    if (!g) return;
+    if (!g || launchBusy) return;
     pushRecent(g.id);
-    if (g.href) { openHref(g.href); refreshChrome(); return; }
+    if (g.href) {
+      openHref(g.href);
+      refreshChrome();
+      return;
+    }
+    setAppDeepLink(g.id);
     const go = () => {
+      launchBusy = false;
       if (typeof g.run === 'function') g.run();
-      else if (FX && FX.toast) FX.toast('还在载入，稍后再点');
+      else if (FX && FX.toast) FX.toast('模块未就绪，请刷新再试');
       refreshChrome();
     };
-    if (typeof g.run === 'function') go();
-    else ensureGames().then(go).catch(go);
+    if (typeof g.run === 'function') { go(); return; }
+    launchBusy = true;
+    if (FX && FX.toast) FX.toast('正在载入…');
+    ensureGames().then(go).catch(() => {
+      gamesReady = null;
+      launchBusy = false;
+      if (FX && FX.toast) FX.toast('载入失败，请刷新');
+    });
+  }
+  function launchById(id) {
+    const g = LIST.find((x) => x.id === id);
+    if (g) launch(g);
   }
 
   const BEST = (k) => +(localStorage.getItem('han666-' + k) || 0);
   const LOW = new Set(['react', 'guess', 'slide', 'stopclk', 'hold']);
+  // Defer celebration while arena is open — games like 流光穿梭 call SETBEST every few frames
+  const pendingHS = Object.create(null);
   const SETBEST = (k, v) => {
     const cur = BEST(k);
     const better = !cur || (LOW.has(k) ? v < cur : v > cur);
     const n = !cur ? v : (LOW.has(k) ? Math.min(cur, v) : Math.max(cur, v));
     localStorage.setItem('han666-' + k, String(n));
-    if (better && FX) FX.highscore(k, n);
+    if (better) {
+      if (arena && arena.classList.contains('on')) pendingHS[k] = n;
+      else if (FX) FX.highscore(k, n);
+    }
     refreshChrome();
     return n;
   };
+  function flushHighscores() {
+    const entries = Object.entries(pendingHS);
+    for (const k of Object.keys(pendingHS)) delete pendingHS[k];
+    if (!entries.length || !FX) return;
+    // one toast for the latest PB in this session
+    const [id, n] = entries[entries.length - 1];
+    FX.highscore(id, n);
+  }
 
   const moods = ['☕', '🎮', '✨', '🌙', '🚀', '🧃', '🎯', '🌀'];
   function dayMood() {
@@ -198,6 +314,11 @@
   function openArena(title, tip) {
     if (cleanup) { cleanup(); cleanup = null; }
     arenaBody.innerHTML = '';
+    const shell = arena.querySelector('.arena-shell');
+    if (shell) {
+      shell.classList.remove('is-tool');
+      shell.classList.add('is-play');
+    }
     arenaTitle.innerHTML = title;
     arenaTip.textContent = tip || '';
     arena.classList.add('on');
@@ -209,10 +330,204 @@
     arena.classList.remove('on');
     arena.setAttribute('aria-hidden', 'true');
     arenaBody.innerHTML = '';
+    const shell = arena.querySelector('.arena-shell');
+    if (shell) shell.classList.remove('is-tool', 'is-play');
     document.body.classList.remove('fx-quiet');
+    setAppDeepLink('');
+    flushHighscores();
     refreshChrome();
   }
   document.getElementById('arenaQuit').onclick = closeArena;
+  const settingsEl = document.getElementById('settings');
+  function openSettings() {
+    paintSettings();
+    if (settingsEl) {
+      settingsEl.classList.add('on');
+      settingsEl.setAttribute('aria-hidden', 'false');
+    }
+    document.body.classList.add('fx-quiet');
+  }
+  function closeSettings() {
+    if (settingsEl) {
+      settingsEl.classList.remove('on');
+      settingsEl.setAttribute('aria-hidden', 'true');
+    }
+    if (!arena.classList.contains('on') && !gate.classList.contains('on')) {
+      document.body.classList.remove('fx-quiet');
+    }
+  }
+  function collectLocalData() {
+    const data = { version: 1, exportedAt: new Date().toISOString(), prefs: {}, records: {}, apps: {} };
+    const prefKeys = ['han666-cat', 'han666-sound', 'han666-fx', 'han666-recent', FAV_KEY, 'han666-motion', 'han666-onboard'];
+    prefKeys.forEach((k) => {
+      const v = localStorage.getItem(k);
+      if (v != null) data.prefs[k] = v;
+    });
+    const appKeys = ['han666-notes', 'han666-todo', 'han666-journal', 'han666-focuskit'];
+    appKeys.forEach((k) => {
+      const v = localStorage.getItem(k);
+      if (v != null) data.apps[k] = v;
+    });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('han666-')) continue;
+      if (prefKeys.includes(k) || appKeys.includes(k)) continue;
+      data.records[k] = localStorage.getItem(k);
+    }
+    return data;
+  }
+  function exportLocalData() {
+    const blob = new Blob([JSON.stringify(collectLocalData(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'han666-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    if (FX && FX.toast) FX.toast('已导出备份');
+  }
+  function importLocalData(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        if (!data || typeof data !== 'object') throw new Error('格式不对');
+        Object.entries(data.prefs || {}).forEach(([k, v]) => localStorage.setItem(k, String(v)));
+        Object.entries(data.apps || {}).forEach(([k, v]) => localStorage.setItem(k, String(v)));
+        Object.entries(data.records || {}).forEach(([k, v]) => localStorage.setItem(k, String(v)));
+        if (FX && FX.toast) FX.toast('已导入，刷新生效');
+        setTimeout(() => location.reload(), 500);
+      } catch (err) {
+        if (FX && FX.toast) FX.toast('导入失败');
+        console.warn(err);
+      }
+    };
+    reader.readAsText(file);
+  }
+  function clearLocalData() {
+    if (!confirm('确定清空本机便签、待办、成绩与收藏？此操作不可撤销。')) return;
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('han666-')) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+    if (FX && FX.toast) FX.toast('已清空本机数据');
+    setTimeout(() => location.reload(), 400);
+  }
+  function paintSettings() {
+    const host = document.getElementById('settingsRows');
+    if (!host) return;
+    host.innerHTML = '';
+    const motion = localStorage.getItem('han666-motion') === '0';
+    const soundOn = localStorage.getItem('han666-sound') !== '0';
+    const fxOn = localStorage.getItem('han666-fx') !== '0';
+    const row = (label, control) => {
+      const r = el('div', { className: 'settings-row' });
+      r.append(el('span', { text: label }), control);
+      host.appendChild(r);
+    };
+    const mkToggle = (on, onClick) => {
+      const b = el('button', {
+        className: 'settings-toggle' + (on ? ' on' : ''),
+        type: 'button',
+        text: on ? '开' : '关',
+      });
+      b.onclick = onClick;
+      return b;
+    };
+    row('音效', mkToggle(soundOn, () => {
+      const b = document.getElementById('btnSound');
+      if (b) b.click();
+      paintSettings();
+    }));
+    row('光效', mkToggle(fxOn, () => {
+      const b = document.getElementById('btnFx');
+      if (b) b.click();
+      paintSettings();
+    }));
+    row('减少动效', mkToggle(motion, () => {
+      localStorage.setItem('han666-motion', motion ? '1' : '0');
+      document.documentElement.classList.toggle('reduce-motion', !motion);
+      paintSettings();
+      if (FX && FX.toast) FX.toast(!motion ? '已减少动效' : '动效恢复');
+    }));
+    const catSel = el('select', { className: 'settings-select' });
+    [['all', '全部'], ['tools', '工具'], ['play', '娱乐'], ['toys', '玩具'], ['chill', '氛围'], ['links', '导航']].forEach(([v, lab]) => {
+      const o = el('option', { value: v, text: lab });
+      if ((localStorage.getItem('han666-cat') || 'all') === v) o.selected = true;
+      catSel.appendChild(o);
+    });
+    catSel.onchange = () => {
+      setFilterCat(catSel.value);
+      if (FX && FX.toast) FX.toast('默认分区已更新');
+    };
+    row('默认分区', catSel);
+    const exportBtn = el('button', { className: 'gbtn sp', type: 'button', text: '导出备份' });
+    exportBtn.onclick = exportLocalData;
+    row('数据备份', exportBtn);
+    const importBtn = el('button', { className: 'gbtn', type: 'button', text: '导入备份' });
+    const fileInp = el('input', { type: 'file', accept: 'application/json,.json' });
+    fileInp.hidden = true;
+    fileInp.onchange = () => importLocalData(fileInp.files && fileInp.files[0]);
+    importBtn.onclick = () => fileInp.click();
+    row('恢复数据', importBtn);
+    host.appendChild(fileInp);
+    const clearBtn = el('button', { className: 'gbtn', type: 'button', text: '清空本机数据' });
+    clearBtn.onclick = clearLocalData;
+    row('危险操作', clearBtn);
+    const share = el('button', { className: 'gbtn', type: 'button', text: '复制当前深链' });
+    share.onclick = () => {
+      const id = activeAppId() || deskIds()[0] || 'notes';
+      const url = location.origin + location.pathname + '?app=' + encodeURIComponent(id);
+      const done = () => { if (FX && FX.toast) FX.toast('已复制'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => { if (FX && FX.toast) FX.toast(url); });
+      } else if (FX && FX.toast) FX.toast(url);
+    };
+    row('分享链接', share);
+  }
+  const btnSettings = document.getElementById('btnSettings');
+  if (btnSettings) btnSettings.addEventListener('click', openSettings);
+  const settingsClose = document.getElementById('settingsClose');
+  if (settingsClose) settingsClose.addEventListener('click', closeSettings);
+  if (settingsEl) settingsEl.addEventListener('click', (e) => {
+    if (e.target === settingsEl) closeSettings();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (arena.classList.contains('on')) { closeArena(); return; }
+    if (gate.classList.contains('on')) { closeGate(); return; }
+    if (settingsEl && settingsEl.classList.contains('on')) closeSettings();
+  });
+  try {
+    if (localStorage.getItem('han666-motion') === '0') {
+      document.documentElement.classList.add('reduce-motion');
+    }
+  } catch {}
+  function bootOnboard() {
+    try {
+      if (localStorage.getItem('han666-onboard') === '1') return;
+      if (activeAppId()) {
+        localStorage.setItem('han666-onboard', '1');
+        return;
+      }
+      localStorage.setItem('han666-onboard', '1');
+    } catch { return; }
+    const tips = [
+      { msg: '欢迎 · 这是本机工作台，数据不上传', wait: 900 },
+      { msg: '点星收藏到「我的桌面」，或打开便签试试', wait: 3200 },
+      { msg: '设置里可导出备份，也可安装到主屏幕', wait: 5800 },
+    ];
+    tips.forEach(({ msg, wait }) => {
+      setTimeout(() => {
+        if (FX && FX.toast) FX.toast(msg);
+      }, wait);
+    });
+  }
+  if (localStorage.getItem('han666-motion') === '0') {
+    document.documentElement.classList.add('reduce-motion');
+  }
 
   function el(tag, props = {}, kids = []) {
     const n = document.createElement(tag);
@@ -235,23 +550,14 @@
     { id: 'flappy', name: '飞鸟', ico: '🐦' },
     { id: 'breakout', name: '打砖块', ico: '🧱' },
     { id: 'pong', name: '乒乓', ico: '🏓' },
-    { id: 'dodge', name: '躲避', ico: '☄️' },
     { id: 'invader', name: '入侵者', ico: '👾' },
     { id: 'runner', name: '跑酷', ico: '🏃' },
-    { id: 'doodle', name: '跳跳', ico: '🦘' },
-    { id: 'bounce', name: '弹球', ico: '⚽' },
-    { id: 'catch', name: '接金币', ico: '🪙' },
-    { id: 'stack', name: '叠高楼', ico: '🏙️' },
-    { id: 'balloon', name: '扎气球', ico: '🎈' },
-    { id: 'aim', name: '投篮', ico: '🏀' },
-    { id: 'shrink', name: '收圈', ico: '⭕' },
     { id: '2048', name: '2048', ico: '🔢' },
     { id: 'slide', name: '华容道', ico: '🧩' },
     { id: 'match3', name: '三消', ico: '🍬' },
     { id: 'lights', name: '关灯', ico: '💡' },
     { id: 'memory', name: '翻牌', ico: '🃏' },
     { id: 'mines', name: '扫雷', ico: '💣' },
-    { id: 'peg', name: '孔明棋', ico: '⚪' },
     { id: 'c4', name: '四子棋', ico: '🟡' },
     { id: 'ttt', name: '井字棋', ico: '❎' },
     { id: 'othello', name: '黑白棋', ico: '⚫' },
@@ -263,23 +569,13 @@
     { id: 'color', name: '找色差', ico: '🎨' },
     { id: 'stroop', name: '色词', ico: '🧠' },
     { id: 'react', name: '反应力', ico: '⚡' },
-    { id: 'tap10', name: '狂点', ico: '👆' },
-    { id: 'clicker', name: '点击器', ico: '🖱️' },
-    { id: 'stopclk', name: '停表', ico: '⏱️' },
     { id: 'math', name: '速算', ico: '➗' },
-    { id: 'sort', name: '排序', ico: '📶' },
-    { id: 'digits', name: '记数字', ico: '📲' },
     { id: 'bj', name: 'Blackjack', ico: '🂡' },
-    { id: 'hilo', name: '比大小', ico: '🃏' },
     { id: 'rps', name: '猜拳', ico: '✊' },
     { id: 'hangman', name: '猜词', ico: '🔤' },
     { id: 'wordle', name: '五字母', ico: '🟩' },
     { id: 'type', name: '打字', ico: '⌨️' },
-    { id: 'quiz', name: '冷知识', ico: '❓' },
-    { id: 'slots', name: '老虎机', ico: '🎰' },
     { id: 'guess', name: '猜数字', ico: '❔' },
-    { id: 'dice', name: '骰子', ico: '🎲' },
-    { id: 'life', name: '生命游戏', ico: '🧬' },
     { id: 'calc', name: '计算器', ico: '🧮', tag: '工具' },
     { id: 'timer', name: '倒计时', ico: '⏱️', tag: '工具' },
     { id: 'passgen', name: '密码', ico: '🔐', tag: '工具' },
@@ -289,10 +585,7 @@
     { id: 'jsonfmt', name: 'JSON', ico: '{ }', tag: '工具' },
     { id: 'notes', name: '便签', ico: '📝', tag: '工具' },
     { id: 'todo', name: '待办', ico: '✅', tag: '工具' },
-    { id: 'casefold', name: '大小写', ico: 'Aa', tag: '工具' },
     { id: 'uuid', name: '随机ID', ico: '🪪', tag: '工具' },
-    { id: 'counter', name: '计数', ico: '🔢', tag: '工具' },
-    { id: 'decision', name: '二选一', ico: '🤞', tag: '工具' },
     { id: 'draw', name: '涂鸦', ico: '✏️', tag: '玩具' },
     { id: 'sand', name: '流沙', ico: '⌛', tag: '玩具' },
     { id: 'bubbles', name: '泡泡', ico: '🫧', tag: '玩具' },
@@ -307,19 +600,16 @@
     { id: 'bigclock', name: '大时钟', ico: '🕰️', tag: '氛围' },
     { id: 'stamp', name: '时间戳', ico: '🕒', tag: '工具' },
     { id: 'wordcount', name: '字数', ico: '🔤', tag: '工具' },
-    { id: 'percent', name: '百分比', ico: '%', tag: '工具' },
     { id: 'markdown', name: 'MD预览', ico: 'MD', tag: '工具' },
     { id: 'regex', name: '正则', ico: '.*', tag: '工具' },
     { id: 'worldtime', name: '世界钟', ico: '🌍', tag: '工具' },
-    { id: 'lorem', name: '占位文', ico: '📄', tag: '工具' },
     { id: 'morse', name: '摩斯码', ico: '📡', tag: '工具' },
     { id: 'focus', name: '专注钟', ico: '🍅', tag: '工具' },
-    { id: 'metronome', name: '节拍器', ico: '🥁', tag: '工具' },
-    { id: 'coin', name: '抛硬币', ico: '🪙', tag: '工具' },
+    { id: 'focuskit', name: '专注套件', ico: '🧘', tag: '工具' },
+    { id: 'journal', name: '今日笔记', ico: '📓', tag: '工具' },
     { id: 'balls', name: '弹球池', ico: '⚪', tag: '玩具' },
     { id: 'ripple', name: '水波', ico: '💧', tag: '玩具' },
     { id: 'matrix', name: '字符雨', ico: '🟩', tag: '玩具' },
-    { id: 'scramble', name: '扰码', ico: 'ABC', tag: '玩具' },
     { id: 'starfield', name: '星空', ico: '🌌', tag: '氛围' },
     { id: 'quotes', name: '语录', ico: '💬', tag: '氛围' },
     { id: 'rain', name: '雨声屏', ico: '🌧️', tag: '氛围' },
@@ -327,43 +617,18 @@
     { id: 'bmi', name: 'BMI', ico: '体', tag: '工具' },
     { id: 'rmbupper', name: '金额大写', ico: '元', tag: '工具' },
     { id: 'urlcodec', name: 'URL编解码', ico: '链', tag: '工具' },
-    { id: 'slugify', name: 'Slug', ico: 'SL', tag: '工具' },
     { id: 'randnum', name: '随机数', ico: '随', tag: '工具' },
-    { id: 'randpick', name: '抽签', ico: '抽', tag: '工具' },
-    { id: 'validate', name: '格式校验', ico: '验', tag: '工具' },
     { id: 'daysbetween', name: '日期间隔', ico: '日', tag: '工具' },
-    { id: 'tipcalc', name: '小费拆分', ico: '费', tag: '工具' },
-    { id: 'loan', name: '月供估算', ico: '贷', tag: '工具' },
     { id: 'binhex', name: '进制转换', ico: '进', tag: '工具' },
-    { id: 'htmlent', name: 'HTML实体', ico: '<>', tag: '工具' },
     { id: 'linetools', name: '行处理', ico: '行', tag: '工具' },
     { id: 'difftext', name: '文本对比', ico: '差', tag: '工具' },
-    { id: 'strength', name: '密码强度', ico: '强', tag: '工具' },
-    { id: 'uuidbatch', name: '批量UUID', ico: '批', tag: '工具' },
-    { id: 'cronish', name: 'Cron说明', ico: 'CR', tag: '工具' },
     { id: 'colorcontrast2', name: '对比度', ico: '比', tag: '工具' },
     { id: 'jwtlook', name: 'JWT查看', ico: 'JW', tag: '工具' },
-    { id: 'ascii', name: 'ASCII表', ico: 'AS', tag: '工具' },
-    { id: 'roman', name: '罗马数字', ico: '罗', tag: '工具' },
-    { id: 'prime', name: '质数判断', ico: '质', tag: '工具' },
-    { id: 'hashlite', name: '简易指纹', ico: '哈', tag: '工具' },
-    { id: 'clipboard', name: '剪贴板', ico: '贴', tag: '工具' },
-    { id: 'weekday', name: '星期查询', ico: '周', tag: '工具' },
-    { id: 'progressbar', name: '进度条', ico: '度', tag: '工具' },
-    { id: 'invoice', name: '报价小条', ico: '票', tag: '工具' },
-    { id: 'morsebeep', name: '摩斯播报', ico: '嘀', tag: '工具' },
-    { id: 'wrap', name: '气泡膜', ico: '膜', tag: '玩具' },
     { id: 'pendulum', name: '钟摆', ico: '摆', tag: '玩具' },
     { id: 'orbit2', name: '轨道', ico: '轨', tag: '玩具' },
     { id: 'fireworks', name: '烟花', ico: '焰', tag: '玩具' },
-    { id: 'flipcard', name: '翻卡片', ico: '翻', tag: '玩具' },
-    { id: 'shake', name: '振动板', ico: '震', tag: '玩具' },
-    { id: 'typewriter', name: '打字机', ico: '机', tag: '玩具' },
-    { id: 'mirror', name: '镜像文本', ico: '镜', tag: '玩具' },
     { id: 'snow', name: '下雪', ico: '雪', tag: '氛围' },
-    { id: 'candle', name: '烛光', ico: '烛', tag: '氛围' },
     { id: 'waves', name: '波浪', ico: '浪', tag: '氛围' },
-    { id: 'orbit', name: '星环', ico: '环', tag: '氛围' },
     { id: 'fireplace', name: '壁炉', ico: '火', tag: '氛围' },
     { id: 'aquarium', name: '小鱼缸', ico: '鱼', tag: '氛围' },
     { id: 'nav-baidu', name: '百度', ico: '🔗', mark: '百', tag: '导航', href: 'https://www.baidu.com' },
@@ -439,8 +704,6 @@
     { id: 'nav-papers', name: 'Papers with Code', ico: '🔗', mark: 'PC', tag: '导航', href: 'https://paperswithcode.com' },
     { id: 'nav-zhihu-daily', name: '知乎日报', ico: '🔗', mark: '报', tag: '导航', href: 'https://daily.zhihu.com' }
 
-
-
   ];
 
   LIST.forEach(g => { g.cat = catOf(g.id); });
@@ -472,6 +735,7 @@
   function renderFilters() {
     filtersEl.innerHTML = '';
     const counts = catCounts();
+    const icos = { all:'✦', tools:'🧰', langteng:'📦', links:'🧭', toys:'✨', chill:'🌙', play:'🎮' };
     const primary = CATS.filter(c => ['all','tools','langteng','links','toys','chill','play'].includes(c.id));
     const frag = document.createDocumentFragment();
     primary.forEach(c => {
@@ -479,9 +743,13 @@
       const on = filterCat === c.id || (c.id === 'play' && PLAY_CATS.has(filterCat));
       const b = el('button', {
         type: 'button', className: on ? 'on' : '',
-        text: c.label + ' ' + n, role: 'tab', 'aria-selected': on ? 'true' : 'false',
+        role: 'tab', 'aria-selected': on ? 'true' : 'false',
         onClick: () => { setFilterCat(c.id, { scroll: 'catalog' }); },
-      });
+      }, [
+        el('span', { className: 'tab-ico', text: icos[c.id] || '✦', 'aria-hidden': 'true' }),
+        el('span', { text: c.label }),
+        el('span', { className: 'tab-n', text: String(n) }),
+      ]);
       frag.appendChild(b);
     });
     filtersEl.appendChild(frag);
@@ -490,32 +758,66 @@
     return (CATS.find(c => c.id === cat) || {}).label || cat;
   }
   function iconNode(g) {
-    return el('span', { className: 'ico-mark cat-' + (g.cat || 'tools'), text: markOf(g) });
+    return el('span', {
+      className: 'ico-mark is-emoji cat-' + (g.cat || 'tools'),
+      text: iconGlyph(g),
+      'aria-hidden': 'true',
+    });
   }
   function gameButton(g) {
     const best = BEST(g.id);
-    if (isToolish(g) || isLinkish(g)) {
-      const sub = isLinkish(g) ? linkHost(g) : (best ? ('成绩 ' + best) : (g.tag || catLabel(g.cat) || '工具'));
-      const b = el('button', { className: 'row-item' + (isLinkish(g) ? ' is-link' : '') + (best ? ' has-best' : ''), type: 'button', 'data-id': g.id }, [
-        iconNode(g),
-        el('span', { className: 'row-main' }, [
-          el('span', { className: 'name', text: g.name }),
-          el('span', { className: 'sub', text: sub }),
-        ]),
-        el('span', { className: 'row-go', 'aria-hidden': 'true', text: '›' }),
-      ]);
-      b.addEventListener('click', () => launch(g));
-      return b;
-    }
-    const kind = g.cat === 'toys' ? 'is-toy' : g.cat === 'chill' ? 'is-chill' : 'is-play';
-    const sub = best ? ('最佳 ' + best) : (catLabel(g.cat) || g.tag || '娱乐');
-    const b = el('button', { className: ('game ' + kind + (best ? ' has-best' : '')).trim(), type: 'button', 'data-id': g.id }, [
+    const kind = isLinkish(g) ? 'is-link'
+      : isToolish(g) ? 'is-tool'
+      : g.cat === 'toys' ? 'is-toy'
+      : g.cat === 'chill' ? 'is-chill'
+      : 'is-play';
+    const sub = isLinkish(g)
+      ? linkHost(g)
+      : best
+        ? ((isToolish(g) ? '成绩 ' : '最佳 ') + best)
+        : (g.tag || catLabel(g.cat) || '应用');
+    const star = el('button', {
+      className: 'fav-btn' + (isFav(g.id) ? ' on' : ''),
+      type: 'button',
+      title: isFav(g.id) ? '取消收藏' : '收藏到桌面',
+      'aria-label': isFav(g.id) ? '取消收藏' : '收藏到桌面',
+      text: isFav(g.id) ? '★' : '☆',
+    });
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFav(g.id);
+    });
+    const b = el('button', {
+      className: ('game ' + kind + (best ? ' has-best' : '') + (isFav(g.id) ? ' is-fav' : '')).trim(),
+      type: 'button',
+      'data-id': g.id,
+    }, [
+      star,
       iconNode(g),
       el('span', { className: 'name', text: g.name }),
       el('span', { className: 'sub', text: sub }),
     ]);
     b.addEventListener('click', () => launch(g));
     return b;
+  }
+  function renderDesk() {
+    const host = document.getElementById('deskList');
+    const hint = document.getElementById('deskHint');
+    if (!host) return;
+    host.innerHTML = '';
+    const ids = deskIds();
+    const usingDefault = !hasCustomFavs();
+    if (hint) hint.textContent = usingDefault ? '默认推荐 · 点星可换' : ('已收藏 ' + ids.length + ' / ' + FAV_MAX);
+    ids.forEach((id) => {
+      const g = LIST.find((x) => x.id === id);
+      if (!g) return;
+      const chip = el('button', { className: 'desk-chip', type: 'button' }, [
+        iconNode(g),
+        el('em', { text: g.name }),
+      ]);
+      chip.addEventListener('click', () => launch(g));
+      host.appendChild(chip);
+    });
   }
   function renderCatalog() {
     if (searchEl) {
@@ -533,7 +835,7 @@
       catalogEl.appendChild(el('div', { className: 'empty', text: '没有匹配的条目，换个词或分类试试' }));
       return;
     }
-    const paintGroup = (title, desc, list, asList) => {
+    const paintGroup = (title, desc, list) => {
       if (!list.length) return;
       const sec = el('div', { className: 'sec' }, [
         el('div', {}, [
@@ -542,7 +844,7 @@
         ].filter(Boolean)),
         el('span', { text: String(list.length) }),
       ]);
-      const wrap = el('div', { className: asList ? 'rows' : 'games' });
+      const wrap = el('div', { className: 'games' });
       const frag = document.createDocumentFragment();
       for (let i = 0; i < list.length; i++) frag.appendChild(gameButton(list[i]));
       wrap.appendChild(frag);
@@ -552,26 +854,24 @@
     if (filterCat !== 'all' || filterQ) {
       const label = filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '');
       const desc = (!filterQ && filterCat !== 'all') ? (CAT_DESC[filterCat] || '') : '';
-      const tools = items.filter(isToolish);
-      const rest = items.filter(g => !isToolish(g));
       const linkItems = items.filter(isLinkish);
       const toolItems = items.filter(isToolish);
       const other = items.filter(g => !isToolish(g) && !isLinkish(g));
-      if (filterCat === 'tools' || filterCat === 'langteng') paintGroup(label, desc, items, true);
-      else if (filterCat === 'links') paintGroup(label, desc, items, true);
-      else if (toolItems.length || linkItems.length) {
-        if (toolItems.length) paintGroup('工具', CAT_DESC.tools, toolItems, true);
-        if (linkItems.length) paintGroup('导航', CAT_DESC.links, linkItems, true);
-        if (other.length) paintGroup(filterQ ? '其他结果' : label, desc, other, false);
-      } else paintGroup(label, desc, items, false);
+      if (filterCat === 'tools' || filterCat === 'langteng' || filterCat === 'links') {
+        paintGroup(label, desc, items);
+      } else if (toolItems.length || linkItems.length) {
+        if (toolItems.length) paintGroup('工具', CAT_DESC.tools, toolItems);
+        if (linkItems.length) paintGroup('导航', CAT_DESC.links, linkItems);
+        if (other.length) paintGroup(filterQ ? '其他结果' : label, desc, other);
+      } else paintGroup(label, desc, items);
       return;
     }
-    paintGroup('工具', CAT_DESC.tools, LIST.filter(isToolish), true);
-    paintGroup('导航', CAT_DESC.links, LIST.filter(isLinkish), true);
-    paintGroup('玩具', CAT_DESC.toys, LIST.filter(g => g.cat === 'toys'), false);
-    paintGroup('氛围', CAT_DESC.chill, LIST.filter(g => g.cat === 'chill'), false);
+    paintGroup('工具', CAT_DESC.tools, LIST.filter(isToolish));
+    paintGroup('导航', CAT_DESC.links, LIST.filter(isLinkish));
+    paintGroup('玩具', CAT_DESC.toys, LIST.filter(g => g.cat === 'toys'));
+    paintGroup('氛围', CAT_DESC.chill, LIST.filter(g => g.cat === 'chill'));
     CATS.filter(c => PLAY_CATS.has(c.id)).forEach(c => {
-      paintGroup(c.label, CAT_DESC[c.id] || '', LIST.filter(g => g.cat === c.id), false);
+      paintGroup(c.label, CAT_DESC[c.id] || '', LIST.filter(g => g.cat === c.id));
     });
   }
 
@@ -581,21 +881,22 @@
     if (!host) return;
     host.innerHTML = '';
     const zones = [
-      { cat: 'tools', title: '工具', desc: '换算、便签、计时、文本', tip: '进入' },
-      { cat: 'langteng', title: '郎腾', desc: '外勤日志筛选', tip: '进入' },
-      { cat: 'links', title: '导航', desc: '常用网站外链跳转', tip: '进入' },
-      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、转盘', tip: '进入' },
-      { cat: 'chill', title: '氛围', desc: '呼吸、声景、星空', tip: '进入' },
-      { cat: 'play', title: '娱乐', desc: '短局游戏合集', tip: '进入' },
+      { cat: 'tools', title: '工具', desc: '换算、便签、计时', tip: '进入', ico: '🧰' },
+      { cat: 'langteng', title: '郎腾', desc: '外勤日志筛选', tip: '进入', ico: '📦' },
+      { cat: 'links', title: '导航', desc: '常用网站跳转', tip: '进入', ico: '🧭' },
+      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、转盘', tip: '进入', ico: '✨' },
+      { cat: 'chill', title: '氛围', desc: '呼吸、声景、星空', tip: '进入', ico: '🌙' },
+      { cat: 'play', title: '娱乐', desc: '短局游戏合集', tip: '进入', ico: '🎮' },
     ];
     const counts = catCounts();
     const frag = document.createDocumentFragment();
     zones.forEach(z => {
       const n = counts[z.cat] || 0;
-      const b = el('button', { className: 'zone', type: 'button' }, [
+      const b = el('button', { className: 'zone cat-' + z.cat, type: 'button' }, [
+        el('span', { className: 'zone-ico', text: z.ico, 'aria-hidden': 'true' }),
         el('strong', { text: z.title }),
         el('span', { text: z.desc }),
-        el('em', { text: z.tip + ' · ' + n }),
+        el('em', { text: n + ' 项' }),
       ]);
       b.onclick = () => { setFilterCat(z.cat); };
       frag.appendChild(b);
@@ -618,6 +919,7 @@
   function refreshChrome() {
     document.getElementById('statGames').textContent = String(LIST.length);
     renderZones();
+    renderDesk();
     renderFeatured();
     const rec = records();
     document.getElementById('statRecords').textContent = String(rec.length);
@@ -658,14 +960,16 @@
         recentList.appendChild(chip);
       });
     }
-    catalogEl.querySelectorAll('.game, .row-item').forEach(btn => {
+    catalogEl.querySelectorAll('.game').forEach(btn => {
       const id = btn.dataset.id;
       const sub = btn.querySelector('.sub');
       if (!sub || !id) return;
       const g = LIST.find(x => x.id === id);
       const v = BEST(id);
       btn.classList.toggle('has-best', !!v);
-      sub.textContent = v ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v) : (g ? (isLinkish(g) ? linkHost(g) : (catLabel(g.cat) || g.tag || '')) : '');
+      sub.textContent = v
+        ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v)
+        : (g ? (isLinkish(g) ? linkHost(g) : (catLabel(g.cat) || g.tag || '')) : '');
     });
   }
 
@@ -749,21 +1053,34 @@
   }
 
   let gamesReady = null;
+  function gamesApi() {
+    return {
+      openArena, closeArena, el,
+      setCleanup: (fn) => { cleanup = fn; },
+      BEST, SETBEST,
+      getFX: () => FX,
+      refreshChrome, openHref, arenaBody,
+      LIST, CAT_MAP,
+    };
+  }
   function ensureGames() {
     if (gamesReady) return gamesReady;
     gamesReady = loadScript('js/games.js').then(() => {
-      try {
-        if (typeof window.HanGamesInstall === 'function') {
-          window.HanGamesInstall({
-            openArena, closeArena, el,
-            setCleanup: (fn) => { cleanup = fn; },
-            BEST, SETBEST,
-            getFX: () => FX,
-            refreshChrome, openHref, arenaBody,
-            LIST, CAT_MAP,
-          });
-        }
-      } catch (err) { console.warn('HanGamesInstall', err); }
+      if (typeof window.HanGamesInstall !== 'function') {
+        throw new Error('HanGamesInstall missing');
+      }
+      window.HanGamesInstall(gamesApi());
+      const wired = LIST.some((g) => typeof g.run === 'function');
+      if (!wired) throw new Error('games runners not attached');
+      return loadScript('js/tools.js');
+    }).then(() => {
+      if (typeof window.HanToolsInstall === 'function') {
+        window.HanToolsInstall(gamesApi());
+      }
+    }).catch((err) => {
+      console.warn('ensureGames', err);
+      gamesReady = null;
+      throw err;
     });
     return gamesReady;
   }
@@ -781,6 +1098,26 @@
     : (fn) => setTimeout(fn, 0);
   scheduleIdle(bootExtras, 900);
   scheduleIdle(initFX, 1200);
+  function bootDeepLink() {
+    const id = activeAppId();
+    if (!id) return;
+    const go = () => {
+      const g = LIST.find((x) => x.id === id);
+      if (!g) return;
+      if (g.href) { openHref(g.href); return; }
+      launch(g);
+    };
+    ensureGames().then(go).catch(() => {
+      if (FX && FX.toast) FX.toast('无法打开链接中的应用');
+    });
+  }
+  scheduleIdle(bootDeepLink, 500);
+  scheduleIdle(bootOnboard, 1400);
+  if ('serviceWorker' in navigator) {
+    scheduleIdle(() => {
+      navigator.serviceWorker.register('sw.js').catch((err) => console.warn('sw', err));
+    }, 2500);
+  }
 
   function initFX() {
   try {
@@ -794,12 +1131,18 @@
     let sparkBudget = 0;
     let lastLaugh = 0;
     const NAI = ['#FFE14A', '#FFD12E', '#FFF7C2', '#FF7B9A', '#5BB85A', '#FFB020', '#fff'];
+    const CLICK = ['#b6f000', '#9ad400', '#7dd3fc', '#3d6ef5', '#5eead4', '#e8ff6a'];
     // lazy file audio — keep app.js lean; only .game cards trigger laugh
     const assetBase = (location.href.replace(/[#?].*$/, '').replace(/[^/]+$/, '') || './') + 'nailong-cur/';
     const laughUrls = [assetBase + 'laugh-short.mp3', assetBase + 'laugh-full.mp3'];
     let laughBufShort = null;
     let laughBuf = null;
     let laughLoading = null;
+    const finePointer = matchMedia('(pointer: fine)').matches;
+    let cursorEl = null;
+    let curX = innerWidth / 2, curY = innerHeight / 2;
+    let glowX = curX, glowY = curY;
+    let glowRaf = 0;
 
     function ac() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -893,6 +1236,9 @@
       } catch {}
     }
     function toast(text) {
+      if (!toasts) return;
+      // keep stack short — avoid covering the arena with PB spam
+      while (toasts.childElementCount >= 2) toasts.firstElementChild.remove();
       const t = document.createElement('div');
       t.className = 'toast'; t.textContent = text;
       toasts.appendChild(t);
@@ -907,48 +1253,37 @@
       layer.appendChild(el); sparkBudget++;
       setTimeout(() => { el.remove(); sparkBudget = Math.max(0, sparkBudget - 1); }, life);
     }
-    function ripple(x, y, size = 28) {
+    function ripple(x, y, strong) {
       if (!canSpark()) return;
-      const n = document.createElement('div');
-      n.className = 'fx-ripple';
-      n.style.left = x + 'px'; n.style.top = y + 'px';
-      n.style.width = n.style.height = size + 'px';
-      addTemp(n, 560);
+      const a = document.createElement('div');
+      a.className = 'fx-ring lime';
+      a.style.left = x + 'px'; a.style.top = y + 'px';
+      a.style.width = a.style.height = (strong ? 36 : 24) + 'px';
+      addTemp(a, 620);
+      const b = document.createElement('div');
+      b.className = 'fx-ring';
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      b.style.width = b.style.height = (strong ? 22 : 14) + 'px';
+      addTemp(b, 520);
     }
-    function burst(x, y, count = 12) {
+    function burst(x, y, count = 10) {
       if (!canSpark()) return;
-      const n = Math.min(count, 18);
+      const n = Math.min(count, 14);
       for (let i = 0; i < n; i++) {
-        const a = (Math.PI * 2 * i) / n + Math.random() * 0.35;
-        const d = 22 + Math.random() * 42;
-        const kind = i % 3;
-        if (kind === 0) {
-          const s = document.createElement('div');
-          s.className = 'fx-spark';
-          s.style.left = x + 'px'; s.style.top = y + 'px';
-          s.style.setProperty('--tx', Math.cos(a) * d + 'px');
-          s.style.setProperty('--ty', Math.sin(a) * d + 'px');
-          s.style.background = NAI[i % NAI.length];
-          s.style.width = s.style.height = (5 + Math.random() * 5) + 'px';
-          addTemp(s, 560);
-        } else if (kind === 1) {
-          const b = document.createElement('div');
-          b.className = 'fx-blob';
-          b.style.left = x + 'px'; b.style.top = y + 'px';
-          b.style.setProperty('--tx', Math.cos(a) * d * 0.85 + 'px');
-          b.style.setProperty('--ty', Math.sin(a) * d * 0.85 + 'px');
-          b.style.width = b.style.height = (10 + Math.random() * 10) + 'px';
-          addTemp(b, 680);
-        } else {
-          const ar = document.createElement('div');
-          ar.className = 'fx-arrow';
-          ar.style.left = x + 'px'; ar.style.top = y + 'px';
-          ar.style.setProperty('--tx', Math.cos(a) * d + 'px');
-          ar.style.setProperty('--ty', Math.sin(a) * d + 'px');
-          ar.style.setProperty('--rot', (Math.random() * 80 - 40) + 'deg');
-          ar.style.borderBottomColor = NAI[i % 3];
-          addTemp(ar, 620);
-        }
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+        const d = 18 + Math.random() * 36;
+        const dot = document.createElement('div');
+        dot.className = 'fx-dot';
+        const c = CLICK[i % CLICK.length];
+        dot.style.setProperty('--dot', c);
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.setProperty('--tx', Math.cos(a) * d + 'px');
+        dot.style.setProperty('--ty', Math.sin(a) * d + 'px');
+        const sz = 5 + Math.random() * 5;
+        dot.style.width = dot.style.height = sz + 'px';
+        dot.style.margin = (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px';
+        addTemp(dot, 560);
       }
     }
     function confetti(x = innerWidth / 2, y = innerHeight * .3) {
@@ -978,14 +1313,54 @@
     function click(e) {
       if (document.body.classList.contains('fx-quiet')) return;
       const card = e.target.closest?.('.game');
-      const interactive = !!e.target.closest?.('button,.game,.hall-row,.recent-chip,.filters button,.icon-btn');
-      ripple(e.clientX, e.clientY, interactive ? 34 : 22);
-      burst(e.clientX, e.clientY, interactive ? 14 : 8);
+      const interactive = !!e.target.closest?.('button,.game,.hall-row,.recent-chip,.filters button,.icon-btn,.zone');
+      ripple(e.clientX, e.clientY, interactive);
+      burst(e.clientX, e.clientY, interactive ? 12 : 7);
       // 只有点游戏卡片才播奶龙大笑
       if (card) laugh(1, 0.58, true);
     }
 
+    function glowVisible() {
+      return fxOn && finePointer && !reduce && !document.body.classList.contains('fx-quiet');
+    }
+    function ensureCursor() {
+      if (cursorEl || !layer || !finePointer) return;
+      cursorEl = document.createElement('div');
+      cursorEl.className = 'fx-cursor';
+      cursorEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cursorEl);
+    }
+    function paintGlow() {
+      glowRaf = 0;
+      if (!cursorEl) return;
+      glowX += (curX - glowX) * 0.18;
+      glowY += (curY - glowY) * 0.18;
+      cursorEl.style.transform = 'translate3d(' + glowX + 'px,' + glowY + 'px,0)';
+      if (glowVisible() && (Math.abs(curX - glowX) > 0.2 || Math.abs(curY - glowY) > 0.2)) {
+        glowRaf = requestAnimationFrame(paintGlow);
+      }
+    }
+    function onPointerMove(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      curX = e.clientX; curY = e.clientY;
+      ensureCursor();
+      if (!cursorEl) return;
+      const on = glowVisible();
+      cursorEl.classList.toggle('on', on);
+      if (!on) return;
+      if (!glowRaf) glowRaf = requestAnimationFrame(paintGlow);
+    }
+    function onPointerOver(e) {
+      if (!cursorEl) return;
+      const hot = !!e.target.closest?.('button,.game,.hall-row,.recent-chip,.filters button,.icon-btn,.zone,a');
+      cursorEl.classList.toggle('hot', hot);
+    }
+
     document.addEventListener('pointerdown', click, { passive: true });
+    if (finePointer) {
+      document.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('pointerover', onPointerOver, { passive: true });
+    }
 
     document.getElementById('btnSound').onclick = () => {
       soundOn = !soundOn;
@@ -997,10 +1372,11 @@
       fxOn = !fxOn;
       localStorage.setItem('han666-fx', fxOn ? '1' : '0');
       syncToggles();
-      toast(fxOn ? '果冻特效开' : '点击特效关');
+      toast(fxOn ? '光效开' : '光效关');
+      if (cursorEl) cursorEl.classList.toggle('on', glowVisible());
       if (fxOn) {
         const r = document.getElementById('btnFx').getBoundingClientRect();
-        burst(r.left + r.width / 2, r.top + r.height / 2, 16);
+        burst(r.left + r.width / 2, r.top + r.height / 2, 12);
       }
     };
     /* skip ready toast — less noise on every visit */

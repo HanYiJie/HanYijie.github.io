@@ -520,7 +520,7 @@
           if (score % 8 === 0) {
             const sc = document.getElementById('sc');
             if (sc) sc.textContent = String(score);
-            SETBEST('ribbon', score);
+            SETBEST('ribbon', score); // quiet while playing; celebrate on exit
           }
           speed = 3.2 + Math.min(4.5, score / 400);
         }

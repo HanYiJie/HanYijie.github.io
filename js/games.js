@@ -30,6 +30,20 @@
     arenaBody.appendChild(m);
     return (t, bad) => { m.textContent = t; m.style.color = bad ? 'var(--rose)' : 'var(--amber)'; };
   }
+  function endBar(title, detail, onRestart) {
+    let bar = arenaBody.querySelector('.game-over');
+    if (!bar) {
+      bar = el('div', { className: 'game-over' });
+      arenaBody.appendChild(bar);
+    }
+    bar.innerHTML = '';
+    bar.append(
+      el('strong', { text: title }),
+      el('span', { text: detail || '' }),
+      el('button', { className: 'gbtn sp', type: 'button', text: '再来一局', onClick: () => { bar.remove(); onRestart && onRestart(); } }),
+    );
+    return bar;
+  }
   function dirPad(onDir, extra) {
     const pad = el('div', { className: 'pad' });
     [['u','0,-1','▲'],['l','-1,0','◀'],['d','0,1','▼'],['r','1,0','▶']].forEach(([c,d,t]) => {
@@ -59,13 +73,17 @@ function playSnake() {
       body.forEach((b,i)=>{ctx.fillStyle=i?'#3d6b8a':'#7ad7ff'; ctx.fillRect(b.x*C+1,b.y*C+1,C-2,C-2);});
       if(!alive||paused){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,320,320);ctx.fillStyle='#ffb454';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText(alive?'PAUSED':'OVER '+score,160,160);}
     }
-    function reset(){ body=[{x:8,y:8},{x:7,y:8},{x:6,y:8}]; dir=next={x:1,y:0}; food=foodAt(); score=0; alive=true; paused=false; sc(); clearInterval(timer); timer=setInterval(step,140); draw(); }
+    function reset(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); body=[{x:8,y:8},{x:7,y:8},{x:6,y:8}]; dir=next={x:1,y:0}; food=foodAt(); score=0; alive=true; paused=false; pauseBtn.textContent='暂停 / 重开'; sc(); clearInterval(timer); timer=setInterval(step,140); draw(); }
     function step(){
       if(!alive||paused)return; dir=next; const h=body[0],nx=h.x+dir.x,ny=h.y+dir.y;
-      if(nx<0||ny<0||nx>=N||ny>=N||body.some(b=>b.x===nx&&b.y===ny)){alive=false;clearInterval(timer);SETBEST('snake',score);draw();return;}
+      if(nx<0||ny<0||nx>=N||ny>=N||body.some(b=>b.x===nx&&b.y===ny)){
+        alive=false;clearInterval(timer);SETBEST('snake',score);draw();
+        endBar('本局结束', '得分 ' + score + (BEST('snake') ? ' · 最佳 ' + BEST('snake') : ''), reset);
+        return;
+      }
       body.unshift({x:nx,y:ny}); if(nx===food.x&&ny===food.y){score++;sc();SETBEST('snake',score);food=foodAt();} else body.pop(); draw();
     }
-    pauseBtn.onclick=()=>{ if(!alive)return reset(); paused=!paused; draw(); };
+    pauseBtn.onclick=()=>{ if(!alive)return reset(); paused=!paused; draw(); pauseBtn.textContent = paused ? '继续' : '暂停 / 重开'; };
     bag.cleanup=()=>clearInterval(timer); reset();
   }
 
@@ -74,20 +92,21 @@ function playSnake() {
     const canvas=el('canvas',{className:'board',width:'320',height:'400'}); arenaBody.appendChild(canvas);
     const ctx=canvas.getContext('2d'); let y=180,vy=0,pipes=[],frame=0,score=0,alive=true,timer;
     const sc=()=>{const n=document.getElementById('sc'); if(n)n.textContent=score;};
-    function flap(){ if(!alive)return restart(); vy=-5.2; }
-    function restart(){ y=180;vy=0;pipes=[];frame=0;score=0;alive=true;sc(); clearInterval(timer); timer=setInterval(tickG,20); }
+    function flap(){ if(!alive)return; vy=-5.2; }
+    function restart(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); y=180;vy=0;pipes=[];frame=0;score=0;alive=true;sc(); clearInterval(timer); timer=setInterval(tickG,20); }
     function tickG(){
       if(!alive)return; frame++; vy+=.32; y+=vy;
       if(frame%70===0) pipes.push({x:320,top:40+Math.random()*180,gap:90+Math.random()*40,passed:false});
       pipes.forEach(p=>p.x-=2.4); pipes=pipes.filter(p=>p.x>-40);
       for(const p of pipes){ if(!p.passed&&p.x+36<60){p.passed=true;score++;sc();SETBEST('flappy',score);} if(60+10>p.x&&60-10<p.x+36&&(y-10<p.top||y+10>p.top+p.gap)) alive=false; }
-      if(y>388||y<0) alive=false; if(!alive){clearInterval(timer);SETBEST('flappy',score);}
+      if(y>388||y<0) alive=false;
+      if(!alive){ clearInterval(timer); SETBEST('flappy',score); endBar('撞到了', '得分 '+score, restart); }
       ctx.fillStyle='#0b0e18';ctx.fillRect(0,0,320,400);
       ctx.fillStyle='#3d6b8a'; pipes.forEach(p=>{ctx.fillRect(p.x,0,36,p.top);ctx.fillRect(p.x,p.top+p.gap,36,400);});
       ctx.fillStyle=alive?'#7ad7ff':'#ff6b9d'; ctx.beginPath();ctx.arc(60,y,10,0,Math.PI*2);ctx.fill();
-      if(!alive){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,320,400);ctx.fillStyle='#ffb454';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('再点重来 · '+score,160,200);}
     }
     canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap();});
+    arenaBody.appendChild(el('button',{className:'gbtn',type:'button',text:'跳跃',onClick:flap}));
     bag.cleanup=()=>clearInterval(timer); restart();
   }
 
@@ -99,17 +118,24 @@ function playSnake() {
     const sc=()=>{const n=document.getElementById('sc'); if(n)n.textContent=score;};
     const moveTo=cx=>{const rect=canvas.getBoundingClientRect(); px=((cx-rect.left)/rect.width)*320-35; px=Math.max(0,Math.min(250,px));};
     canvas.addEventListener('pointermove',e=>moveTo(e.clientX)); canvas.addEventListener('pointerdown',e=>moveTo(e.clientX));
-    timer=setInterval(()=>{
+    function restart(){
+      const old=arenaBody.querySelector('.game-over'); if(old)old.remove();
+      px=120; ball={x:160,y:300,vx:2.2,vy:-2.6}; score=0; alive=true; sc();
+      bricks.forEach(b=>b.live=true); clearInterval(timer); timer=setInterval(tick,16);
+    }
+    function tick(){
       if(!alive)return; ball.x+=ball.vx; ball.y+=ball.vy;
-      if(ball.x<6||ball.x>314)ball.vx*=-1; if(ball.y<6)ball.vy*=-1; if(ball.y>400){alive=false;clearInterval(timer);SETBEST('breakout',score);}
+      if(ball.x<6||ball.x>314)ball.vx*=-1; if(ball.y<6)ball.vy*=-1;
+      if(ball.y>400){alive=false;clearInterval(timer);SETBEST('breakout',score); endBar('球掉了','得分 '+score,restart); return;}
       if(ball.y>360&&ball.x>px&&ball.x<px+70){ball.vy=-Math.abs(ball.vy);ball.vx=((ball.x-(px+35))/35)*3;}
       bricks.forEach(b=>{if(!b.live)return; if(ball.x>b.x&&ball.x<b.x+b.w&&ball.y>b.y&&ball.y<b.y+b.h){b.live=false;ball.vy*=-1;score+=10;sc();SETBEST('breakout',score);}});
-      if(bricks.every(b=>!b.live)){alive=false;clearInterval(timer);score+=100;sc();SETBEST('breakout',score);}
+      if(bricks.every(b=>!b.live)){alive=false;clearInterval(timer);score+=100;sc();SETBEST('breakout',score); endBar('清台！','得分 '+score,restart); return;}
       ctx.fillStyle='#0b0e18';ctx.fillRect(0,0,320,400);
       bricks.forEach(b=>{if(b.live){ctx.fillStyle='#3d6b8a';ctx.fillRect(b.x,b.y,b.w,b.h);}});
       ctx.fillStyle='#ffb454';ctx.fillRect(px,370,70,10);
       ctx.fillStyle='#7ad7ff';ctx.beginPath();ctx.arc(ball.x,ball.y,6,0,Math.PI*2);ctx.fill();
-    },16);
+    }
+    timer=setInterval(tick,16);
     bag.cleanup=()=>clearInterval(timer);
   }
 
@@ -139,19 +165,32 @@ function playSnake() {
     openArena('2048 · <b id="sc">0</b>', '滑动或点按钮');
     const set=msgBox(); const grid=el('div',{className:'grid-btns g4'}); arenaBody.appendChild(grid);
     const row=el('div',{className:'row-btns'}); arenaBody.appendChild(row);
-    let board=Array(16).fill(0), score=0;
+    let board=Array(16).fill(0), score=0, over=false;
     const sc=()=>{const n=document.getElementById('sc'); if(n)n.textContent=score;};
     const spawn=()=>{const e=board.map((v,i)=>v?null:i).filter(v=>v!==null); if(!e.length)return; board[e[Math.random()*e.length|0]]=Math.random()<.9?2:4;};
     const draw=()=>{grid.innerHTML=''; board.forEach(v=>{grid.appendChild(el('button',{className:'cell'+(v>=64?' on':''),type:'button',text:v?String(v):''}));});};
+    const canMove=()=>{
+      if(board.some(v=>!v)) return true;
+      for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+        const v=board[r*4+c];
+        if(c<3&&board[r*4+c+1]===v) return true;
+        if(r<3&&board[(r+1)*4+c]===v) return true;
+      }
+      return false;
+    };
     const slide=line=>{const a=line.filter(Boolean); for(let i=0;i<a.length-1;i++) if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a[i+1]=0;} return a.filter(Boolean).concat([0,0,0,0]).slice(0,4);};
+    function restart(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); board=Array(16).fill(0); score=0; over=false; sc(); spawn();spawn();draw(); set('新开一局'); }
     function move(dir){
+      if(over) return;
       const old=board.slice(); const get=(r,c)=>board[r*4+c]; const setc=(r,c,v)=>{board[r*4+c]=v;};
       if(dir==='L'||dir==='R'){ for(let r=0;r<4;r++){ let line=[0,1,2,3].map(c=>get(r,c)); if(dir==='R')line.reverse(); line=slide(line); if(dir==='R')line.reverse(); line.forEach((v,c)=>setc(r,c,v)); } }
       else { for(let c=0;c<4;c++){ let line=[0,1,2,3].map(r=>get(r,c)); if(dir==='D')line.reverse(); line=slide(line); if(dir==='D')line.reverse(); line.forEach((v,r)=>setc(r,c,v)); } }
       if(board.some((v,i)=>v!==old[i])){spawn();sc();SETBEST('2048',score);draw();}
       if(board.includes(2048)) set('到 2048 了');
+      if(!canMove()){ over=true; SETBEST('2048',score); endBar('无路可走','得分 '+score,restart); }
     }
     [['←','L'],['↑','U'],['↓','D'],['→','R']].forEach(([t,d])=>row.appendChild(el('button',{className:'gbtn',type:'button',text:t,onClick:()=>move(d)})));
+    row.appendChild(el('button',{className:'gbtn',type:'button',text:'重开',onClick:restart}));
     let sx,sy; arenaBody.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
     arenaBody.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)+Math.abs(dy)<24)return; Math.abs(dx)>Math.abs(dy)?move(dx>0?'R':'L'):move(dy>0?'D':'U');},{passive:true});
     spawn();spawn();draw();
@@ -161,15 +200,19 @@ function playSnake() {
     openArena('MEMORY · <b id="sc">0</b>', '翻开一对');
     const set=msgBox(); const grid=el('div',{className:'grid-btns g4'}); arenaBody.appendChild(grid);
     const icons=['◆','●','▲','■','★','✦','◎','✧'];
-    let cards=icons.concat(icons).map(v=>({v,open:false,done:false})).sort(()=>Math.random()-.5);
-    let first=null,lock=false,moves=0;
+    let cards, first, lock, moves;
+    function restart(){
+      const old=arenaBody.querySelector('.game-over'); if(old)old.remove();
+      cards=icons.concat(icons).map(v=>({v,open:false,done:false})).sort(()=>Math.random()-.5);
+      first=null; lock=false; moves=0; const n=document.getElementById('sc'); if(n)n.textContent='0'; draw();
+    }
     function draw(){ grid.innerHTML=''; cards.forEach((c,idx)=>{ const b=el('button',{className:'cell'+(c.done?' on':''),type:'button',text:(c.open||c.done)?c.v:'?'});
       b.onclick=()=>{ if(lock||c.open||c.done)return; c.open=true; moves++; const n=document.getElementById('sc'); if(n)n.textContent=moves; draw();
         if(first===null){first=idx;return;} lock=true;
-        if(cards[first].v===c.v){cards[first].done=c.done=true;first=null;lock=false;draw(); if(cards.every(x=>x.done)){SETBEST('memory',Math.max(0,100-moves));set('完成 '+moves);}}
+        if(cards[first].v===c.v){cards[first].done=c.done=true;first=null;lock=false;draw(); if(cards.every(x=>x.done)){SETBEST('memory',Math.max(0,100-moves));set('完成 '+moves); endBar('全配对','步数 '+moves,restart);}}
         else setTimeout(()=>{cards[first].open=c.open=false;first=null;lock=false;draw();},450);
       }; grid.appendChild(b); }); }
-    draw();
+    restart();
   }
 
   function playMines() {
@@ -230,8 +273,22 @@ function playSnake() {
   function playReact() {
     openArena('REACTION', '变绿再点');
     const set=msgBox(); const btn=el('button',{className:'gbtn wide amber',type:'button',text:'等待…',style:'min-height:120px;width:min(100%,320px)'}); arenaBody.appendChild(btn);
-    let state='wait',t0=0,timer; const arm=()=>{ state='wait'; btn.textContent='等待…'; btn.style.background='rgba(255,107,157,.15)'; timer=setTimeout(()=>{state='go';t0=performance.now();btn.textContent='现在！';btn.style.background='rgba(109,255,168,.25)';},1200+Math.random()*2500); };
-    btn.onclick=()=>{ if(state==='wait'){clearTimeout(timer);set('抢跑',true);state='done';btn.textContent='再来';return;} if(state==='go'){const ms=Math.round(performance.now()-t0); set(ms+' ms'); const best=BEST('react'); if(!best||ms<best) SETBEST('react',ms); else refreshChrome(); state='done'; btn.textContent='再来'; return;} arm(); };
+    let state='wait',t0=0,timer;
+    const arm=()=>{
+      state='wait'; btn.textContent='等待绿色…'; btn.style.background='rgba(255,107,157,.15)';
+      timer=setTimeout(()=>{state='go';t0=performance.now();btn.textContent='现在点！';btn.style.background='rgba(109,255,168,.35)';},1200+Math.random()*2500);
+    };
+    btn.onclick=()=>{
+      if(state==='wait'){clearTimeout(timer);set('抢跑了',true);state='done';btn.textContent='再来一次';return;}
+      if(state==='go'){
+        const ms=Math.round(performance.now()-t0); set(ms+' ms');
+        const best=BEST('react'); if(!best||ms<best) SETBEST('react',ms); else refreshChrome();
+        state='done'; btn.textContent='再来一次';
+        endBar('反应 ' + ms + ' ms', best && ms>=best ? ('最佳仍是 '+best+' ms') : '新最快！', ()=>{ const o=arenaBody.querySelector('.game-over'); if(o)o.remove(); arm(); });
+        return;
+      }
+      arm();
+    };
     bag.cleanup=()=>clearTimeout(timer); arm();
   }
 
@@ -330,28 +387,29 @@ function playSnake() {
   }
 
   function playTetris() {
-    openArena('TETRIS · <b id="sc">0</b>', '方向移动 · 下键加速');
+    openArena('TETRIS · <b id="sc">0</b>', '方向移动 · 下键加速 · 可暂停');
     const canvas=el('canvas',{className:'board',width:'200',height:'400'}); arenaBody.appendChild(canvas);
     const ctx=canvas.getContext('2d');
     const W=10,H=20,S=20;
     const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
     const COLORS=['#7ad7ff','#ffb454','#b49cff','#6dffa8','#ff6b9d','#8bd3ff','#ffe08a'];
-    let grid=Array.from({length:H},()=>Array(W).fill(0)), piece, px,py, score=0, alive=true, timer;
+    let grid=Array.from({length:H},()=>Array(W).fill(0)), piece, px,py, score=0, alive=true, paused=false, timer;
     const sc=()=>{const n=document.getElementById('sc'); if(n)n.textContent=score;};
-    function spawn(){ const i=Math.random()*SHAPES.length|0; piece={m:SHAPES[i].map(r=>r.slice()), c:COLORS[i]}; px=3; py=0; if(hit(0,0)) {alive=false; clearInterval(timer); SETBEST('tetris',score);} }
+    const pauseBtn=el('button',{className:'gbtn sp',type:'button',text:'暂停'});
+    function restart(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); grid=Array.from({length:H},()=>Array(W).fill(0)); score=0; alive=true; paused=false; pauseBtn.textContent='暂停'; sc(); clearInterval(timer); spawn(); draw(); timer=setInterval(step,500); }
+    function spawn(){ const i=Math.random()*SHAPES.length|0; piece={m:SHAPES[i].map(r=>r.slice()), c:COLORS[i]}; px=3; py=0; if(hit(0,0)) {alive=false; clearInterval(timer); SETBEST('tetris',score); endBar('堆满了','得分 '+score,restart);} }
     function hit(dx,dy,mat=piece.m){ for(let y=0;y<mat.length;y++) for(let x=0;x<mat[y].length;x++) if(mat[y][x]&&(py+y+dy<0||py+y+dy>=H||px+x+dx<0||px+x+dx>=W||grid[py+y+dy][px+x+dx])) return true; return false; }
     function merge(){ for(let y=0;y<piece.m.length;y++) for(let x=0;x<piece.m[y].length;x++) if(piece.m[y][x]) grid[py+y][px+x]=piece.c; let cleared=0; grid=grid.filter(row=>{ if(row.every(Boolean)){cleared++; return false;} return true;}); while(grid.length<H) grid.unshift(Array(W).fill(0)); if(cleared){score+=[0,100,300,500,800][cleared]; sc(); SETBEST('tetris',score);} spawn(); }
-    function rot(){ const m=piece.m; const n=m[0].map((_,i)=>m.map(r=>r[i]).reverse()); if(!hit(0,0,n)) piece.m=n; }
+    function rot(){ if(!alive||paused)return; const m=piece.m; const n=m[0].map((_,i)=>m.map(r=>r[i]).reverse()); if(!hit(0,0,n)) piece.m=n; }
     function draw(){ ctx.fillStyle='#0b0e18'; ctx.fillRect(0,0,200,400);
       for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(grid[y][x]){ctx.fillStyle=grid[y][x];ctx.fillRect(x*S+1,y*S+1,S-2,S-2);}
       if(alive) for(let y=0;y<piece.m.length;y++) for(let x=0;x<piece.m[y].length;x++) if(piece.m[y][x]){ctx.fillStyle=piece.c;ctx.fillRect((px+x)*S+1,(py+y)*S+1,S-2,S-2);}
-      if(!alive){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,200,400);ctx.fillStyle='#ffb454';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('OVER '+score,100,200);}
+      if(!alive||paused){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,200,400);ctx.fillStyle='#ffb454';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText(alive?'PAUSED':'OVER '+score,100,200);}
     }
-    function step(){ if(!alive)return; if(!hit(0,1)) py++; else merge(); draw(); }
-    function move(dx,dy){ if(!alive)return; if(dy>0){ while(!hit(0,1)) py++; merge(); draw(); return;} if(!hit(dx,0)) {px+=dx; draw();} }
-    const drop=el('button',{className:'gbtn sp',type:'button',text:'旋转 / 下落加速用 ↓'});
-    drop.onclick=()=>rot();
-    dirPad((x,y)=>{ if(y<0) rot(); else if(y>0) move(0,1); else move(x,0); }, drop);
+    function step(){ if(!alive||paused)return; if(!hit(0,1)) py++; else merge(); draw(); }
+    function move(dx,dy){ if(!alive||paused)return; if(dy>0){ while(!hit(0,1)) py++; merge(); draw(); return;} if(!hit(dx,0)) {px+=dx; draw();} }
+    pauseBtn.onclick=()=>{ if(!alive)return restart(); paused=!paused; pauseBtn.textContent=paused?'继续':'暂停'; draw(); };
+    dirPad((x,y)=>{ if(y<0) rot(); else if(y>0) move(0,1); else move(x,0); }, pauseBtn);
     spawn(); draw(); timer=setInterval(step,500); bag.cleanup=()=>clearInterval(timer);
   }
 
@@ -871,18 +929,26 @@ function playSnake() {
   }
 
   function playWordle() {
-    openArena('猜词 5 字母', '提交试错 · 最多 6 次');
-    const set=msgBox(); const words=['NEONX','PIXEL','GLOWY','ORBIX','PULSE','ARCAD','SIGNAL'.slice(0,5),'PHONE','CLOUD','LINUX'];
-    const word=(words[Math.random()*words.length|0]).toUpperCase();
-    let tries=0; const box=el('div',{className:'msg',style:'font-family:IBM Plex Mono,monospace;line-height:1.6'}); arenaBody.appendChild(box);
+    openArena('猜词 5 字母', '提交试错 · 最多 6 次 · []对 ( )含');
+    const set=msgBox(); const words=['NEONX','PIXEL','GLOWY','ORBIX','PULSE','ARCAD','SIGNA','PHONE','CLOUD','LINUX'];
+    let word, tries, done;
+    const box=el('div',{className:'msg',style:'font-family:IBM Plex Mono,monospace;line-height:1.6'}); arenaBody.appendChild(box);
     const inp=el('input',{maxlength:'5',style:'width:180px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b0e18;color:var(--ink);font:inherit;text-transform:uppercase;letter-spacing:.2em;text-align:center'}); arenaBody.appendChild(inp);
     const btn=el('button',{className:'gbtn amber',type:'button',text:'提交'}); arenaBody.appendChild(btn);
-    const go=()=>{ const g=inp.value.trim().toUpperCase(); if(g.length!==5){ set('要 5 个字母',true); return; } tries++;
+    function restart(){
+      const old=arenaBody.querySelector('.game-over'); if(old)old.remove();
+      word=(words[Math.random()*words.length|0]).toUpperCase(); tries=0; done=false; box.textContent=''; inp.value=''; inp.disabled=false; btn.disabled=false; set('新词来了');
+    }
+    const go=()=>{
+      if(done) return;
+      const g=inp.value.trim().toUpperCase(); if(g.length!==5){ set('要 5 个字母',true); return; } tries++;
       let line=''; for(let i=0;i<5;i++){ const ch=g[i]; line+= ch===word[i]?('['+ch+']') : word.includes(ch)?('('+ch+')') : ch; line+=' '; }
       box.textContent=(box.textContent?box.textContent+'\n':'')+line; inp.value='';
-      if(g===word){ SETBEST('wordle',Math.max(0,7-tries)); set('中了'); }
-      else if(tries>=6) set('是 '+word,true); };
+      if(g===word){ done=true; SETBEST('wordle',Math.max(0,7-tries)); set('中了'); endBar('猜中了','用了 '+tries+' 次',restart); inp.disabled=true; btn.disabled=true; }
+      else if(tries>=6){ done=true; set('是 '+word,true); endBar('没猜中','答案 '+word,restart); inp.disabled=true; btn.disabled=true; }
+    };
     btn.onclick=go; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+    restart();
   }
 
   function playDigits() {
@@ -917,6 +983,8 @@ function playSnake() {
 
   function toolShell(title, tip) {
     openArena(title, tip);
+    const shellEl = document.querySelector('.arena-shell');
+    if (shellEl) shellEl.classList.add('is-tool');
     const box = el('div', { className: 'tool' });
     arenaBody.appendChild(box);
     return box;
@@ -924,7 +992,9 @@ function playSnake() {
   function copyText(t) {
     const s = String(t ?? '');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(s).catch(() => {});
+      navigator.clipboard.writeText(s).then(() => {
+        if (FX && FX.toast) FX.toast('已复制');
+      }).catch(() => {});
     }
   }
 
@@ -1216,25 +1286,35 @@ function playSnake() {
   }
 
   function playDraw() {
-    openArena('涂鸦板', '手指或鼠标涂抹');
+    openArena('涂鸦板', '手指或鼠标涂抹 · 可撤销 / 导出');
     const canvas = el('canvas', { className: 'draw-board', width: '360', height: '360' });
     arenaBody.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#0b0d12'; ctx.fillRect(0,0,360,360);
+    const snap = () => ctx.getImageData(0, 0, 360, 360);
+    const stack = [];
+    const paintBg = () => { ctx.fillStyle = '#0b0d12'; ctx.fillRect(0,0,360,360); };
+    paintBg();
+    stack.push(snap());
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
-    let drawing = false, last = null;
+    let drawing = false, last = null, dirty = false;
     const pos = (e) => {
       const r = canvas.getBoundingClientRect();
       const x = (('touches' in e ? e.touches[0].clientX : e.clientX) - r.left) * (canvas.width / r.width);
       const y = (('touches' in e ? e.touches[0].clientY : e.clientY) - r.top) * (canvas.height / r.height);
       return { x, y };
     };
-    const down = (e) => { e.preventDefault(); drawing = true; last = pos(e); };
+    const down = (e) => { e.preventDefault(); drawing = true; dirty = false; last = pos(e); };
     const move = (e) => {
-      if (!drawing) return; e.preventDefault();
+      if (!drawing) return; e.preventDefault(); dirty = true;
       const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
     };
-    const up = () => { drawing = false; };
+    const up = () => {
+      if (drawing && dirty) {
+        stack.push(snap());
+        if (stack.length > 40) stack.shift();
+      }
+      drawing = false; dirty = false;
+    };
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -1245,9 +1325,22 @@ function playSnake() {
       b.style.color = col; b.onclick = () => { ctx.strokeStyle = col; };
       row.appendChild(b);
     });
+    const undo = el('button', { className: 'gbtn', type: 'button', text: '撤销' });
+    undo.onclick = () => {
+      if (stack.length <= 1) return;
+      stack.pop();
+      ctx.putImageData(stack[stack.length - 1], 0, 0);
+    };
     const clear = el('button', { className: 'gbtn', type: 'button', text: '清空' });
-    clear.onclick = () => { ctx.fillStyle='#0b0d12'; ctx.fillRect(0,0,360,360); };
-    row.appendChild(clear);
+    clear.onclick = () => { paintBg(); stack.length = 0; stack.push(snap()); };
+    const save = el('button', { className: 'gbtn sp', type: 'button', text: '导出 PNG' });
+    save.onclick = () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'han666-draw.png';
+      a.click();
+    };
+    row.append(undo, clear, save);
     arenaBody.appendChild(row);
     bag.cleanup = () => { window.removeEventListener('pointerup', up); };
   }
@@ -1374,19 +1467,60 @@ function playSnake() {
   }
 
   function playConfetti() {
-    openArena('彩带炮', '连点更热闹');
-    const btn = el('button', { className: 'gbtn sp', type: 'button', text: '放彩带' });
-    btn.style.margin = '40px auto';
-    btn.style.display = 'block';
-    btn.onclick = (e) => {
-      if (FX && FX.burst) FX.burst(e.clientX, e.clientY);
-      else if (FX && FX.pop) FX.pop(e.clientX, e.clientY);
-      for (let i=0;i<8;i++) setTimeout(() => {
-        if (FX && FX.burst) FX.burst(innerWidth*(.2+Math.random()*.6), innerHeight*(.2+Math.random()*.4));
-      }, i*40);
+    openArena('彩带炮', '点按钮或点画面 · 连点更热闹');
+    const canvas = el('canvas', { className: 'sand-board', width: '360', height: '420' });
+    const ctx = canvas.getContext('2d');
+    const colors = ['#d6ff4b', '#b6f000', '#5b8cff', '#3d6ef5', '#ff6b9d', '#fbbf24', '#34d399', '#ffffff'];
+    let parts = [], raf;
+    const boom = (x, y, n) => {
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+        const v = 5 + Math.random() * 8;
+        parts.push({
+          x, y,
+          vx: Math.cos(a) * v + (Math.random() - 0.5) * 2.5,
+          vy: Math.sin(a) * v - 3,
+          w: 5 + Math.random() * 7,
+          h: 8 + Math.random() * 12,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.4,
+          life: 1,
+          color: colors[(Math.random() * colors.length) | 0],
+        });
+      }
     };
-    arenaBody.appendChild(btn);
-    arenaBody.appendChild(el('p', { text: '适合庆祝一下小事。', className: 'arena-tip' }));
+    const loop = () => {
+      ctx.fillStyle = '#0a1018';
+      ctx.fillRect(0, 0, 360, 420);
+      parts.forEach((p) => {
+        p.vy += 0.22;
+        p.vx *= 0.995;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 0.01;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.15));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      parts = parts.filter((p) => p.life > 0 && p.y < 460);
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    const fire = () => boom(180 + (Math.random() - 0.5) * 48, 380, 36);
+    const btn = el('button', { className: 'gbtn sp', type: 'button', text: '放彩带' });
+    btn.onclick = fire;
+    canvas.onclick = (e) => {
+      const r = canvas.getBoundingClientRect();
+      boom((e.clientX - r.left) * (360 / r.width), (e.clientY - r.top) * (420 / r.height), 28);
+    };
+    arenaBody.append(canvas, btn);
+    fire();
+    bag.cleanup = () => cancelAnimationFrame(raf);
   }
 
   function playPixels() {
@@ -1816,7 +1950,7 @@ function playSnake() {
     loop(); bag.cleanup = () => cancelAnimationFrame(raf);
   }
 
-  function playScramble() {
+  function playTextScramble() {
     const box = toolShell('文字扰码', '看着它自己跳');
     const phrases = ['保持专注','喝口水吧','先完成再完美','han666','还好吗','出去走走'];
     const out = el('div', { className: 'out big', text: '' });
@@ -2282,7 +2416,6 @@ function playSnake() {
       'mines': playMines,
       'ttt': playTTT,
       'simon': playSimon,
-      'seq': playSeq,
       'whack': playWhack,
       'react': playReact,
       'rps': playRPS,
@@ -2367,7 +2500,6 @@ function playSnake() {
       'balls': playBalls,
       'ripple': playRipple,
       'matrix': playMatrix,
-      'scramble': playScramble,
       'starfield': playStarfield,
       'quotes': playQuotes,
       'rain': playRain,

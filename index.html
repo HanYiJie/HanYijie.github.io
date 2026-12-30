@@ -6,8 +6,12 @@
 <meta name="description" content="han666.online — 本机网页工作台：小游戏、效率工具、解压玩具与氛围小应用。无需登录，数据留在你的设备。">
 <meta name="keywords" content="han666,小游戏,在线工具,解压,本机应用,网页工具箱">
 <meta name="author" content="han666">
-<meta name="theme-color" content="#eef2f7">
+<meta name="theme-color" content="#e9eef8">
 <meta name="robots" content="index,follow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="canonical" href="https://han666.online/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://han666.online/">
@@ -21,6 +25,7 @@
 <link rel="preload" href="css/app.css" as="style">
 <link rel="preload" href="js/app.js" as="script">
 <link rel="prefetch" href="js/games.js">
+<link rel="prefetch" href="js/tools.js">
 <link rel="stylesheet" href="css/app.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +34,14 @@
 <script src="js/app.js" defer></script>
 </head>
 <body>
+  <div class="bg-stage" aria-hidden="true">
+    <i class="bg-blob b1"></i>
+    <i class="bg-blob b2"></i>
+    <i class="bg-blob b3"></i>
+    <i class="bg-blob b4"></i>
+    <i class="bg-beam"></i>
+    <i class="bg-grain"></i>
+  </div>
   <div class="boot" id="boot">
     <div class="boot-inner">
       <div class="boot-logo">HAN<span>666</span></div>
@@ -65,22 +78,30 @@
       <div class="top-actions">
         <button type="button" class="icon-btn on" id="btnSound" title="音效" aria-label="切换音效">♪</button>
         <button type="button" class="icon-btn on" id="btnFx" title="动效" aria-label="切换动效">✦</button>
+        <button type="button" class="icon-btn" id="btnSettings" title="设置" aria-label="打开设置">⚙</button>
         <span id="clock">--:--:--</span>
       </div>
     </div>
 
     <header class="hero" id="brand">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="eyebrow">本机网页工作台</div>
       <h1>HAN<span>666</span></h1>
-      <p>常用工具优先；玩具与氛围用来放慢；短游戏收在娱乐里。打开即用，不必登录，数据默认留在这台设备。</p>
+      <p>工具、玩具、氛围与短游戏。打开即用，不必登录，数据只留在这台设备。</p>
       <div class="hero-actions">
         <button type="button" id="scrollGames">打开目录</button>
+        <a class="ghost-link" href="#zonesPanel">先看分区</a>
       </div>
     </header>
 
     <div class="panel zones-panel" id="zonesPanel">
-      <h3>从这里进 <span id="statLine">0 个应用</span></h3>
+      <h3>分区入口 <span id="statLine">0 个应用</span></h3>
       <div class="zones" id="zones"></div>
+    </div>
+
+    <div class="panel desk" id="deskWrap">
+      <h3>我的桌面 <span id="deskHint">点星收藏，最多 8 个</span></h3>
+      <div class="desk-list" id="deskList"></div>
     </div>
 
     <div class="panel recent" id="recentWrap" hidden>
@@ -131,32 +152,35 @@
       <div class="gate-head">
         <p class="gate-kicker">HAN666</p>
         <h2 id="gateTitle">控制台</h2>
-        <p class="gate-sub">选一个入口跳转，仅本机可用。</p>
+        <p class="gate-sub">选择远程入口，仅在你的网络环境可用。</p>
       </div>
       <div class="gate-actions">
         <button type="button" class="gate-btn" data-go="lan">
-          <span class="gate-ico" aria-hidden="true">家</span>
+          <span class="gate-ico" aria-hidden="true">📡</span>
           <span class="gate-copy">
-            <strong>家里 · 局域网</strong>
-            <small>同一 Wi‑Fi 直连</small>
+            <strong>局域网</strong>
+            <small>LAN · 内网直达</small>
           </span>
+          <span class="gate-go" aria-hidden="true">›</span>
         </button>
         <button type="button" class="gate-btn" data-go="ts">
-          <span class="gate-ico ts" aria-hidden="true">出</span>
+          <span class="gate-ico ts" aria-hidden="true">🔗</span>
           <span class="gate-copy">
-            <strong>出门 · Tailscale</strong>
-            <small>经虚拟局域网</small>
+            <strong>Tailscale</strong>
+            <small>组网穿透</small>
           </span>
+          <span class="gate-go" aria-hidden="true">›</span>
         </button>
         <button type="button" class="gate-btn" data-go="serve">
-          <span class="gate-ico serve" aria-hidden="true">S</span>
+          <span class="gate-ico serve" aria-hidden="true">🔒</span>
           <span class="gate-copy">
-            <strong>HTTPS · Serve</strong>
-            <small>远程加密入口</small>
+            <strong>Serve</strong>
+            <small>HTTPS 入口</small>
           </span>
+          <span class="gate-go" aria-hidden="true">›</span>
         </button>
       </div>
-      <button type="button" class="gate-cancel" id="gateClose">取消</button>
+      <button type="button" class="gate-cancel" id="gateClose">关闭</button>
     </div>
   </div>
 
@@ -168,6 +192,17 @@
       </div>
       <div class="arena-body" id="arenaBody"></div>
       <p class="arena-tip" id="arenaTip"></p>
+    </div>
+  </div>
+
+  <div class="settings" id="settings" aria-hidden="true">
+    <div class="settings-card" role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
+      <div class="settings-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button type="button" class="gate-cancel" id="settingsClose">关闭</button>
+      </div>
+      <p class="settings-sub">本机偏好与数据。不会上传到服务器。</p>
+      <div class="settings-rows" id="settingsRows"></div>
     </div>
   </div>
 
