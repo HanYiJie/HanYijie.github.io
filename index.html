@@ -6,7 +6,7 @@
 <meta name="description" content="han666.online — 本机网页工作台：小游戏、效率工具、解压玩具与氛围小应用。无需登录，数据留在你的设备。">
 <meta name="keywords" content="han666,小游戏,在线工具,解压,本机应用,网页工具箱">
 <meta name="author" content="han666">
-<meta name="theme-color" content="#090b10">
+<meta name="theme-color" content="#0b1220">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://han666.online/">
 <meta property="og:type" content="website">
@@ -24,24 +24,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0a0b;
-    --bg2: #121214;
-    --surface: #161618;
-    --ink: #f2efe8;
-    --mute: #9a9690;
-    --faint: #6f6b66;
-    --line: rgba(242,239,232,.10);
-    --line2: rgba(242,239,232,.18);
+    --bg: #0b1220;
+    --bg2: #121a2c;
+    --surface: rgba(255,255,255,.06);
+    --ink: #f4f7ff;
+    --mute: #a8b3c9;
+    --faint: #7b879e;
+    --line: rgba(255,255,255,.12);
+    --line2: rgba(255,255,255,.2);
     --accent: #d6ff4b;
-    --accent-ink: #14150c;
-    --steel: #8aa0ff;
+    --accent-ink: #12180a;
+    --steel: #8eb6ff;
     --ok: #6ee7a8;
     --warn: #ffb454;
     --rose: #ff7a90;
-    --card: #161618;
-    --shadow: 0 24px 60px rgba(0,0,0,.45);
-    --r: 14px;
-    --r-sm: 10px;
+    --card: rgba(255,255,255,.07);
+    --glass: rgba(255,255,255,.11);
+    --glass2: rgba(255,255,255,.16);
+    --blur: 22px;
+    --shadow: 0 20px 50px rgba(4,10,24,.45);
+    --r: 16px;
+    --r-sm: 12px;
     --ease: cubic-bezier(.22,1,.36,1);
     --font: "Manrope", system-ui, sans-serif;
     --display: "Space Grotesk", "Manrope", system-ui, sans-serif;
@@ -57,6 +60,31 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     letter-spacing: -0.01em;
+    overflow-x: hidden;
+  }
+  body::before, body::after {
+    content: "";
+    position: fixed; pointer-events: none; z-index: -3; border-radius: 50%;
+    filter: blur(40px); opacity: .85;
+    animation: orbFloat 18s var(--ease) infinite alternate;
+  }
+  body::before {
+    width: 48vw; height: 48vw; max-width: 520px; max-height: 520px;
+    left: -12vw; top: -8vh;
+    background: radial-gradient(circle, rgba(214,255,75,.55), rgba(90,140,255,.0) 70%);
+  }
+  body::after {
+    width: 42vw; height: 42vw; max-width: 460px; max-height: 460px;
+    right: -10vw; top: 18vh;
+    background: radial-gradient(circle, rgba(110,160,255,.6), rgba(255,120,180,.0) 70%);
+    animation-duration: 22s; animation-direction: alternate-reverse;
+  }
+  @keyframes orbFloat {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, body::after { animation: none; }
   }
   /* system fallbacks; 奶龙 pack overrides these when html.nailong-cur + fine pointer */
   html, body, .boot, .gate { cursor: default; }
@@ -477,7 +505,7 @@
   .ico-mark.cat-links { color: #041018; background: #7dd3fc; border-color: transparent; }
   .ico-mark.cat-toys { color: #1a1208; background: var(--warn); border-color: transparent; }
   .ico-mark.cat-chill { color: #0c1020; background: var(--steel); border-color: transparent; }
-  .row-item.is-link .row-go { background: #7dd3fc; color: #041018; }
+  .row-item.is-link /* row-go accent via theme */
   .ico-mark.cat-action, .ico-mark.cat-puzzle, .ico-mark.cat-board, .ico-mark.cat-reflex, .ico-mark.cat-casual {
     color: var(--ink); background: rgba(255,255,255,.05);
   }
@@ -751,6 +779,158 @@
   .legal { margin-top: 10px; font-size: 11px; opacity: .85; line-height: 1.55; }
   .sec-desc { display:block; color: var(--mute); font-size: 12px; font-weight: 500; margin-top: 4px; }
 
+
+  /* ===== glass modern overrides ===== */
+  .page::before {
+    background:
+      radial-gradient(900px 500px at 0% -10%, rgba(214,255,75,.10), transparent 55%),
+      radial-gradient(760px 480px at 100% 0%, rgba(110,160,255,.14), transparent 50%),
+      radial-gradient(700px 500px at 50% 120%, rgba(255,120,180,.08), transparent 55%) !important;
+  }
+  .top, .site-nav, .hero, .panel, .zone, .feat, .toolbar, .row-item, .game,
+  .hall-row, .recent-chip, .about-card, .gate-card, .arena, .msg, .toast {
+    backdrop-filter: blur(var(--blur)) saturate(1.35);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.35);
+  }
+  .top {
+    background: rgba(12,18,32,.45) !important;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 12px !important;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .site-nav {
+    background: rgba(255,255,255,.05) !important;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 10px !important;
+    gap: 4px;
+  }
+  .site-nav a, .site-nav button {
+    border-radius: 999px;
+    transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+  }
+  .site-nav a:hover, .site-nav button:hover {
+    background: rgba(214,255,75,.14);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .hero {
+    background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.04)) !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: auto -20% -40% 40%; height: 70%;
+    background: radial-gradient(circle, rgba(214,255,75,.18), transparent 65%);
+    pointer-events: none;
+    animation: heroGlow 8s ease-in-out infinite alternate;
+  }
+  @keyframes heroGlow {
+    from { opacity: .5; transform: translateX(0); }
+    to { opacity: 1; transform: translateX(-8%); }
+  }
+  .zones { gap: 10px !important; }
+  .zone, .feat {
+    background: var(--glass) !important;
+    border: 1px solid var(--line) !important;
+    transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease), box-shadow .22s var(--ease);
+  }
+  .zone:hover, .feat:hover, .row-item:hover, .game:hover {
+    transform: translateY(-2px);
+    border-color: rgba(214,255,75,.35) !important;
+    background: rgba(255,255,255,.11) !important;
+    box-shadow: 0 16px 36px rgba(4,10,24,.35);
+  }
+  .toolbar {
+    background: linear-gradient(180deg, rgba(11,18,32,.82), rgba(11,18,32,.55) 70%, transparent) !important;
+    backdrop-filter: blur(12px);
+  }
+  .filters button {
+    background: rgba(255,255,255,.05) !important;
+    transition: transform .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
+  }
+  .filters button:hover { transform: translateY(-1px); }
+  .filters button.on {
+    box-shadow: 0 8px 24px rgba(214,255,75,.25);
+  }
+  .search {
+    background: rgba(255,255,255,.09) !important;
+    border-color: var(--line) !important;
+    backdrop-filter: blur(12px);
+  }
+  .row-list, .rows { display: flex; flex-direction: column; gap: 6px !important; }
+  .row-item {
+    background: rgba(255,255,255,.09) !important;
+    border-radius: 14px !important;
+    padding: 9px 10px !important;
+    gap: 10px !important;
+  }
+  .row-item .go, .row-item .action, .row-item .row-go {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border: 0 !important;
+    box-shadow: 0 6px 16px rgba(214,255,75,.2);
+  }
+  .ico-mark {
+    background: rgba(214,255,75,.12) !important;
+    color: var(--accent) !important;
+    border: 1px solid rgba(214,255,75,.22);
+  }
+  .ico-mark.cat-links { background: rgba(142,182,255,.14) !important; color: #c9dbff !important; border-color: rgba(142,182,255,.28); }
+  .ico-mark.cat-tools { background: rgba(214,255,75,.12) !important; color: var(--accent) !important; }
+  .ico-mark.cat-toys { background: rgba(255,122,144,.12) !important; color: #ffb0bc !important; border-color: rgba(255,122,144,.25); }
+  .ico-mark.cat-chill { background: rgba(110,231,168,.12) !important; color: #b6f5d4 !important; border-color: rgba(110,231,168,.25); }
+  .game {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid var(--line) !important;
+  }
+  .fab {
+    background: rgba(214,255,75,.92) !important;
+    color: var(--accent-ink) !important;
+    box-shadow: 0 12px 32px rgba(214,255,75,.35);
+    backdrop-filter: blur(8px);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .fab:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 40px rgba(214,255,75,.45); }
+  .panel, .about-grid > *, #about, #privacy {
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+  }
+  .boot {
+    background: rgba(8,12,22,.72) !important;
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  }
+  .arena {
+    background: rgba(12,18,32,.72) !important;
+    border: 1px solid var(--line);
+  }
+  .toast {
+    background: rgba(20,28,44,.78) !important;
+    border: 1px solid var(--line);
+  }
+  .page.enter .hero, .page.enter .zone, .page.enter .row-item, .page.enter .game {
+    animation: riseIn .55s var(--ease) both;
+  }
+  .page.enter .zone:nth-child(2) { animation-delay: .04s; }
+  .page.enter .zone:nth-child(3) { animation-delay: .08s; }
+  .page.enter .zone:nth-child(4) { animation-delay: .12s; }
+  .page.enter .zone:nth-child(5) { animation-delay: .16s; }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page.enter .hero, .page.enter .zone, .page.enter .row-item, .page.enter .game,
+    .hero::after { animation: none !important; }
+    .zone:hover, .feat:hover, .row-item:hover, .game:hover, .fab:hover { transform: none; }
+  }
 </style>
 <script>
 /* —— 奶龙全套鼠标：素材来自 waverlose/NAIWA-cursors (MIT)，同目录 nailong-cur/ —— */
@@ -895,7 +1075,7 @@
     <div class="toolbar" id="gameSec">
       <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
       <div class="search-wrap">
-        <input class="search" id="search" type="search" placeholder="搜索工具、玩具或游戏…" enterkeyhint="search" autocomplete="off">
+        <input class="search" id="search" type="search" placeholder="搜索应用、网站或游戏…" enterkeyhint="search" autocomplete="off">
       </div>
     </div>
 
@@ -1039,6 +1219,14 @@
   }
   function isToolish(g) { return !!g && g.cat === 'tools'; }
   function isLinkish(g) { return !!g && (g.cat === 'links' || !!g.href); }
+  function linkHost(g) {
+    try {
+      const u = new URL(g.href || '', location.href);
+      return u.host.replace(/^www\./, '');
+    } catch {
+      return g.tag || '外链';
+    }
+  }
   function isPlayish(g) { return !!g && PLAY_CATS.has(g.cat); }
   function openHref(url) {
     if (!url) return;
@@ -3667,7 +3855,7 @@
   function gameButton(g) {
     const best = BEST(g.id);
     if (isToolish(g) || isLinkish(g)) {
-      const sub = isLinkish(g) ? (g.tag || '导航 · 外链') : (best ? ('成绩 ' + best) : (g.tag || '工具'));
+      const sub = isLinkish(g) ? linkHost(g) : (best ? ('成绩 ' + best) : (g.tag || catLabel(g.cat) || '工具'));
       const go = isLinkish(g) ? '前往' : '打开';
       const b = el('button', { className: 'row-item' + (isLinkish(g) ? ' is-link' : '') + (best ? ' has-best' : ''), type: 'button', 'data-id': g.id }, [
         iconNode(g),
@@ -3691,6 +3879,15 @@
     return b;
   }
   function renderCatalog() {
+    if (searchEl) {
+      searchEl.placeholder = filterCat === 'links' ? '搜网站名或域名…'
+        : filterCat === 'tools' ? '搜工具…'
+        : filterCat === 'play' ? '搜游戏…'
+        : filterCat === 'toys' ? '搜玩具…'
+        : filterCat === 'chill' ? '搜氛围…'
+        : '搜索应用、网站或游戏…';
+    }
+
     const items = filtered();
     catalogEl.innerHTML = '';
     if (!items.length) {
@@ -3833,7 +4030,7 @@
       const g = LIST.find(x => x.id === id);
       const v = BEST(id);
       btn.classList.toggle('has-best', !!v);
-      sub.textContent = v ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v) : (g ? (catLabel(g.cat) || g.tag || '') : '');
+      sub.textContent = v ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v) : (g ? (isLinkish(g) ? linkHost(g) : (catLabel(g.cat) || g.tag || '')) : '');
     });
   }
 
