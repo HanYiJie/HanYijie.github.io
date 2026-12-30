@@ -21,52 +21,60 @@
 <title>han666.online — 本机网页工作台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #090b10;
-    --bg2: #10141c;
-    --ink: #f3f5f8;
-    --mute: #8b93a7;
-    --line: rgba(255,255,255,.08);
-    --line2: rgba(255,255,255,.14);
-    --accent: #2dd4bf;
-    --accent-2: #5eead4;
-    --amber: #f5b942;
-    --ice: #7dd3fc;
-    --rose: #fb7185;
-    --ok: #34d399;
-    --card: rgba(255,255,255,.035);
-    --glass: rgba(16,20,28,.72);
-    --shadow: 0 18px 50px rgba(0,0,0,.35);
-    --r: 22px;
+    --bg: #0a0a0b;
+    --bg2: #121214;
+    --surface: #161618;
+    --ink: #f2efe8;
+    --mute: #9a9690;
+    --faint: #6f6b66;
+    --line: rgba(242,239,232,.10);
+    --line2: rgba(242,239,232,.18);
+    --accent: #d6ff4b;
+    --accent-ink: #14150c;
+    --steel: #8aa0ff;
+    --ok: #6ee7a8;
+    --warn: #ffb454;
+    --rose: #ff7a90;
+    --card: #161618;
+    --shadow: 0 24px 60px rgba(0,0,0,.45);
+    --r: 14px;
+    --r-sm: 10px;
     --ease: cubic-bezier(.22,1,.36,1);
+    --font: "Manrope", system-ui, sans-serif;
+    --display: "Space Grotesk", "Manrope", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
   html, body { min-height: 100%; }
   body {
     color: var(--ink);
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    letter-spacing: -0.01em;
   }
   /* system fallbacks; 奶龙 pack overrides these when html.nailong-cur + fine pointer */
   html, body, .boot, .gate { cursor: default; }
   a, button, [role="button"], .game, .hall-row:not(.is-empty), .recent-chip, .fab, .icon-btn,
-  .filters button, label, summary, select { cursor: pointer; }
+  .filters button, label, summary, select, .zone, .feat, .site-nav a, .site-nav button, .row-item { cursor: pointer; }
   .hall-row.is-empty { cursor: default; }
-  input[type="search"], input[type="text"], textarea { cursor: text; }
-  .arena-body canvas, .arena-body .board { cursor: crosshair; }
+  input[type="search"], input[type="text"], input[type="number"], input[type="range"], textarea { cursor: text; }
+  input[type="color"], input[type="range"] { cursor: pointer; }
+  .arena-body canvas, .arena-body .board, .draw-board, .sand-board { cursor: crosshair; }
   button:disabled, .game[disabled] { cursor: not-allowed; }
   .grabby { cursor: grab; }
   .grabby:active { cursor: grabbing; }
+
   .page {
     min-height: 100vh;
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 16px 16px 88px;
+    padding: 18px 18px 100px;
     position: relative;
     isolation: isolate;
   }
@@ -74,380 +82,427 @@
     content: "";
     position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background:
-      radial-gradient(900px 500px at 8% -8%, rgba(45,212,191,.16), transparent 55%),
-      radial-gradient(700px 420px at 100% 0%, rgba(125,211,252,.10), transparent 50%),
-      radial-gradient(800px 480px at 70% 110%, rgba(245,185,66,.07), transparent 55%),
-      linear-gradient(180deg, #0b0e14 0%, #090b10 40%, #07090e 100%);
+      radial-gradient(920px 520px at 0% -10%, rgba(214,255,75,.08), transparent 55%),
+      radial-gradient(760px 480px at 100% 0%, rgba(138,160,255,.10), transparent 52%),
+      linear-gradient(180deg, #0d0d0f 0%, #0a0a0b 42%, #080809 100%);
   }
   .page::after {
     content: "";
-    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .16;
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .45;
     background-image:
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 65% 50% at 50% 18%, #000 15%, transparent 72%);
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,.012) 3px, rgba(255,255,255,.012) 4px);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
   }
-  @media (max-width: 720px) {
-    .page::after { opacity: .1; } /* lighter grid on phones */
-  }
-  .orb {
-    position: fixed; border-radius: 50%; pointer-events: none; z-index: -1;
-    opacity: .55; will-change: transform;
-    /* soft glow via oversized radial — cheaper than large filter:blur */
-    background: radial-gradient(circle, rgba(45,212,191,.28) 0%, transparent 68%);
-  }
-  .orb.a { width: 280px; height: 280px; top: 4%; left: -90px; }
-  .orb.b {
-    width: 300px; height: 300px; top: 55%; right: -110px;
-    background: radial-gradient(circle, rgba(125,211,252,.2) 0%, transparent 68%);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .orb { animation: drift 26s var(--ease) infinite alternate; }
-    .orb.b { animation-duration: 32s; animation-delay: -8s; }
-    @keyframes drift { to { transform: translate3d(12px, -14px, 0); } }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .orb { will-change: auto; animation: none; opacity: .35; }
-  }
+  .orb { display: none; }
 
   .top {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 28px;
+    margin-bottom: 18px; gap: 12px;
   }
   .live {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(16,20,28,.88);
-    color: var(--accent-2); font-size: 12px; font-weight: 600;
+    padding: 7px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(22,22,24,.92);
+    color: var(--mute); font-size: 11px; font-weight: 650; letter-spacing: .02em;
+    font-family: var(--mono);
   }
   .live i {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,.15);
-    animation: blink 1.8s ease-in-out infinite;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 3px rgba(214,255,75,.16);
   }
-  @keyframes blink { 50% { opacity: .4; } }
-  #clock {
-    font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--mute);
-    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.02);
+  .top-actions { display: flex; align-items: center; gap: 8px; color: var(--mute); font-family: var(--mono); font-size: 12px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    color: var(--mute); display: grid; place-items: center; font-size: 14px;
+  }
+  .icon-btn.on { color: var(--accent); border-color: rgba(214,255,75,.35); background: rgba(214,255,75,.08); }
+
+  .site-nav {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .site-nav a, .site-nav button {
+    appearance: none; border: 0; background: transparent;
+    color: var(--mute); font: inherit; font-size: 12px; font-weight: 650;
+    padding: 8px 10px; border-radius: 999px; text-decoration: none; min-height: 34px;
+  }
+  .site-nav a:hover, .site-nav button:hover {
+    color: var(--ink); background: rgba(255,255,255,.04);
   }
 
   .hero {
     text-align: left; margin-bottom: 22px; user-select: none;
-    padding: 8px 2px 4px;
+    padding: 6px 0 2px;
   }
   .hero .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
-    margin-bottom: 14px; padding: 7px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(45,212,191,.08);
-    color: var(--accent-2); font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    margin-bottom: 16px; padding: 0;
+    border: 0; background: none;
+    color: var(--accent); font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase; font-family: var(--mono);
   }
   .hero h1 {
-    font-family: Sora, sans-serif;
-    font-weight: 800;
-    font-size: clamp(48px, 14vw, 78px);
-    letter-spacing: -.06em; line-height: .92;
-    color: var(--ink);
+    font-family: var(--display);
+    font-size: clamp(44px, 10.5vw, 64px);
+    line-height: 1.02; letter-spacing: -0.03em; font-weight: 700;
+    margin-bottom: 14px;
   }
-  .hero h1 span {
-    background: linear-gradient(105deg, #fff 10%, var(--accent-2) 55%, var(--ice) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
+  .hero h1 span { color: var(--accent); }
   .hero p {
-    margin: 14px 0 0; max-width: 26em; color: var(--mute);
-    font-size: 15px; line-height: 1.65; font-weight: 500;
+    max-width: 36em; color: var(--mute); font-size: 15px; line-height: 1.65; font-weight: 500;
   }
-  .hero-actions {
-    margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px;
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .hero-badges span {
+    font-size: 11px; font-weight: 650; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+    background: rgba(255,255,255,.02);
   }
-  .hero-actions button {
-    appearance: none; border: 1px solid var(--line2); background: rgba(255,255,255,.04);
-    color: var(--ink); font: inherit; font-weight: 700; font-size: 14px;
-    padding: 13px 18px; border-radius: 16px; cursor: pointer; min-height: 48px;
-    transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero-actions button, .gbtn.sp, #playRandom {
+    appearance: none; border: 0; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font: inherit; font-size: 13px; font-weight: 750;
+    padding: 12px 18px; min-height: 44px;
   }
-  .hero-actions button#playRandom,
-  .hero-actions button:first-child {
-    background: var(--ink); color: #0a0c10; border-color: transparent;
+  .hero-actions .ghost, .gbtn {
+    appearance: none;
+    border: 1px solid var(--line2); background: transparent; color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 650;
+    padding: 12px 16px; border-radius: 999px; min-height: 44px;
   }
-  .hero-actions button.ghost { background: transparent; color: var(--mute); font-weight: 600; }
-  .hero-actions button:hover { border-color: rgba(255,255,255,.28); }
-  .hero-actions button:active { transform: scale(.98); }
+  .hero-actions .ghost:hover, .gbtn:hover { border-color: rgba(242,239,232,.35); background: rgba(255,255,255,.03); }
 
   .panel {
-    border: 1px solid var(--line); border-radius: var(--r);
-    background: rgba(16,20,28,.9);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    border: 1px solid var(--line); border-radius: calc(var(--r) + 4px);
+    background: rgba(18,18,20,.88);
+    box-shadow: none;
     padding: 16px;
     margin: 12px 0;
     content-visibility: auto;
     contain-intrinsic-size: 120px;
   }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .panel > h3, .featured h3, .recent h3, .hall h3 {
+    font-family: var(--display); font-size: 15px; font-weight: 650; letter-spacing: -0.01em;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  }
+  .panel > h3 span, .featured h3 span, .recent h3 span, .hall h3 span {
+    color: var(--faint); font-family: var(--font); font-size: 12px; font-weight: 550;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stat {
-    border: 1px solid var(--line); border-radius: 16px;
-    background: rgba(255,255,255,.03);
-    padding: 14px 10px; text-align: left;
+    border: 1px solid var(--line); border-radius: var(--r);
+    background: rgba(255,255,255,.02); padding: 12px 10px; text-align: left;
   }
   .stat b {
-    display: block; font-family: Sora, sans-serif; font-size: 24px; letter-spacing: -.04em;
-    color: var(--ink); margin-bottom: 4px;
+    display: block; font-family: var(--mono); font-size: 24px; font-weight: 500;
+    letter-spacing: -0.02em; margin-bottom: 4px; font-variant-numeric: tabular-nums;
   }
   .stat span { color: var(--mute); font-size: 11px; font-weight: 600; }
 
-  .hall h3, .recent h3 {
-    font-family: Sora, sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: baseline; letter-spacing: -.02em;
+  .zones {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0;
   }
-  .hall h3 span, .recent h3 span {
-    color: var(--mute); font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 11px;
+  @media (min-width: 560px) { .zones { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 720px) { .zones { grid-template-columns: repeat(5, 1fr); } }
+  .zone {
+    appearance: none; text-align: left; color: inherit; font: inherit;
+    border: 1px solid var(--line); border-radius: var(--r); padding: 14px 12px 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+    min-height: 108px; display: flex; flex-direction: column; gap: 6px;
+    transition: border-color .18s var(--ease), transform .18s var(--ease);
   }
-  .hall-list, .recent-list { display: grid; gap: 8px; }
-  .hall-row, .recent-chip {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.03);
-    border: 1px solid var(--line); font-size: 13px; width: 100%;
-    color: inherit; font: inherit; cursor: pointer; text-align: left;
-    transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
-  }
-  @media (hover: hover) {
-    .hall-row:hover, .recent-chip:hover {
-      border-color: rgba(45,212,191,.35); background: rgba(45,212,191,.08); transform: translateY(-1px);
-    }
-  }
-  .hall-row em, .recent-chip em { font-style: normal; color: var(--mute); font-size: 13px; font-weight: 600; }
-  .hall-row b { color: var(--amber); font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: 12px; }
-  .recent-list { grid-template-columns: repeat(2, 1fr); }
-  @media (min-width: 560px) { .recent-list { grid-template-columns: repeat(4, 1fr); } }
-  .recent-chip { justify-content: flex-start; gap: 10px; }
-  .recent-chip .ico {
-    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-    background: rgba(255,255,255,.05); border: 1px solid var(--line); font-size: 16px;
-  }
+  .zone:hover { border-color: rgba(214,255,75,.35); transform: translateY(-1px); }
+  .zone strong { font-family: var(--display); font-size: 14px; font-weight: 750; letter-spacing: -0.02em; }
+  .zone span { font-size: 12px; color: var(--mute); line-height: 1.45; }
+  .zone em { font-style: normal; font-size: 11px; color: var(--accent); font-weight: 700; margin-top: auto; font-family: var(--mono); }
 
-  .toolbar {
-    position: sticky; top: 10px; z-index: 5;
-    margin: 16px 0 14px; padding: 12px;
-    border: 1px solid var(--line); border-radius: 20px;
-    background: rgba(9,11,16,.94);
-    box-shadow: var(--shadow);
-  }
-  .filters {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .filters::-webkit-scrollbar { display: none; }
-  .filters button {
-    flex: 0 0 auto; appearance: none; border: 1px solid var(--line);
-    background: rgba(255,255,255,.03); color: var(--mute);
-    font: inherit; font-size: 12px; font-weight: 700;
-    padding: 9px 14px; border-radius: 999px; cursor: pointer; min-height: 38px;
-    transition: background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
-  }
-  .filters button.on {
-    color: #06201c; background: var(--accent); border-color: transparent;
-    box-shadow: 0 8px 24px rgba(45,212,191,.25);
-  }
-  .search-wrap { position: relative; margin-top: 10px; }
-  .search-wrap::before {
-    content: "⌕"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-    color: var(--mute); font-size: 14px; pointer-events: none;
-  }
-  .search {
-    width: 100%;
-    padding: 13px 14px 13px 36px; border-radius: 14px;
-    border: 1px solid var(--line); background: rgba(255,255,255,.03);
-    color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; outline: none;
+  .featured { margin: 12px 0; }
+  .feat-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+  @media (min-width: 520px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+  .feat {
+    appearance: none; width: 100%; text-align: left; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: var(--r); padding: 12px 12px;
+    background: rgba(255,255,255,.02); display: flex; gap: 12px; align-items: center;
     transition: border-color .18s var(--ease), background .18s var(--ease);
   }
-  .search:focus { border-color: rgba(45,212,191,.45); background: rgba(45,212,191,.05); }
-  .search::placeholder { color: var(--mute); }
+  .feat:hover { border-color: var(--line2); background: rgba(214,255,75,.04); }
+  .feat .fi {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 20px;
+  }
+  .feat b { display: block; font-size: 14px; font-weight: 750; letter-spacing: -0.02em; }
+  .feat small { color: var(--mute); font-size: 12px; }
 
-  .sec {
-    margin: 22px 0 12px;
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    color: var(--mute);
+  .recent-list, .hall-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .recent-chip, .hall-row {
+    appearance: none; width: 100%; text-align: left; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 11px 12px;
+    background: rgba(255,255,255,.02); display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .sec strong {
-    color: var(--ink); font-family: Sora, sans-serif; font-weight: 700;
-    font-size: 16px; letter-spacing: -.03em;
+  .recent-chip:hover, .hall-row:hover { border-color: var(--line2); }
+  .hall-row.is-empty { opacity: .8; }
+  .hall-row b, .recent-chip b { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 650; }
+  .hall-row em, .recent-chip span { font-style: normal; color: var(--mute); font-size: 13px; }
+
+  .toolbar {
+    display: flex; flex-direction: column; gap: 10px;
+    margin: 18px 0 12px; position: sticky; top: 0; z-index: 5;
+    padding: 10px 0 8px; background: linear-gradient(180deg, rgba(10,10,11,.96), rgba(10,10,11,.88) 70%, transparent);
+    backdrop-filter: blur(8px);
   }
-  .sec span { font-size: 12px; font-weight: 600; }
-  .catalog { display: grid; gap: 4px; }
-  .cat-block { scroll-margin-top: 96px; content-visibility: auto; contain-intrinsic-size: 420px; }
+  .filters { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button {
+    appearance: none; flex: 0 0 auto;
+    border: 1px solid var(--line); background: rgba(255,255,255,.02); color: var(--mute);
+    font: inherit; font-size: 12px; font-weight: 650; padding: 8px 12px; border-radius: 999px; min-height: 36px;
+    white-space: nowrap;
+  }
+  .filters button.on {
+    color: var(--accent-ink); background: var(--accent); border-color: transparent;
+  }
+  .search-wrap { width: 100%; }
+  .search {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(22,22,24,.95); color: var(--ink); font: inherit; font-size: 14px;
+    padding: 12px 14px; outline: none;
+  }
+  .search:focus { border-color: rgba(214,255,75,.45); box-shadow: 0 0 0 3px rgba(214,255,75,.12); }
+  .search::placeholder { color: var(--faint); }
+
+  .catalog { display: flex; flex-direction: column; gap: 18px; }
+  .sec { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .sec strong { font-family: var(--display); font-size: 16px; letter-spacing: -0.02em; }
+  .sec > span { color: var(--faint); font-family: var(--mono); font-size: 11px; padding-top: 4px; }
+  .sec-desc { display: block; color: var(--mute); font-size: 12px; font-weight: 500; margin-top: 4px; }
   .games {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   }
-  @media (min-width: 560px) {
-    .games { grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  }
+  @media (min-width: 560px) { .games { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
   .game {
     appearance: none; border: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
-    color: var(--ink);
-    border-radius: 20px;
-    min-height: 108px;
-    padding: 14px 10px 12px;
+    background: rgba(255,255,255,.025);
+    color: var(--ink); border-radius: var(--r);
+    min-height: 112px; padding: 14px 10px 12px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    font: inherit; cursor: pointer;
-    transition: transform .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
-    position: relative; overflow: hidden;
+    transition: border-color .16s var(--ease), transform .16s var(--ease), background .16s var(--ease);
   }
-  .game::after {
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(120px 80px at 50% 0%, rgba(45,212,191,.12), transparent 70%);
-    opacity: 0; transition: opacity .2s var(--ease);
-  }
-  .game:active { transform: scale(.97); }
-  .game:focus-visible {
-    border-color: rgba(45,212,191,.4);
-    background: linear-gradient(180deg, rgba(45,212,191,.1), rgba(255,255,255,.03));
-    box-shadow: 0 10px 28px rgba(0,0,0,.25); outline: none;
-  }
-  .game:focus-visible::after { opacity: 1; }
-  @media (hover: hover) {
-    .game:hover {
-      border-color: rgba(45,212,191,.4);
-      background: linear-gradient(180deg, rgba(45,212,191,.1), rgba(255,255,255,.03));
-      box-shadow: 0 10px 28px rgba(0,0,0,.25); outline: none;
-      transform: translateY(-2px);
-    }
-    .game:hover::after { opacity: 1; }
-  }
+  .game:hover { border-color: rgba(214,255,75,.32); transform: translateY(-2px); background: rgba(214,255,75,.04); }
   .game .ico {
-    width: 42px; height: 42px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 20px; line-height: 1;
-    background: rgba(255,255,255,.05); border: 1px solid var(--line);
-    position: relative; z-index: 1;
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 20px;
   }
-  .game .name {
-    font-size: 12px; font-weight: 700; letter-spacing: -.01em;
-    position: relative; z-index: 1; text-align: center;
-  }
-  .game .sub {
-    font-size: 10px; color: var(--mute); font-family: "JetBrains Mono", monospace;
-    position: relative; z-index: 1; font-weight: 500;
-  }
-  .game.has-best .sub { color: var(--accent-2); }
-  .empty {
-    grid-column: 1 / -1; text-align: center; color: var(--mute);
-    padding: 36px 16px; border: 1px dashed var(--line2); border-radius: 20px;
-    background: rgba(255,255,255,.02); font-weight: 500;
-  }
+  .game .name { font-size: 13px; font-weight: 750; letter-spacing: -0.02em; text-align: center; }
+  .game .sub { font-size: 10px; font-weight: 650; color: var(--faint); font-family: var(--mono); letter-spacing: .02em; }
+  .game.has-best .sub { color: var(--accent); }
+  .game.is-tool .sub { color: var(--steel); }
+  .game.is-toy .sub { color: var(--warn); }
+  .game.is-chill .sub { color: #c4b5fd; }
+  .empty { color: var(--mute); text-align: center; padding: 28px 12px; border: 1px dashed var(--line); border-radius: var(--r); }
 
   .quote {
-    margin-top: 28px; padding: 18px 18px;
-    border: 1px solid var(--line); border-radius: 18px;
-    background: rgba(255,255,255,.03);
-    color: var(--mute); font-size: 13px; line-height: 1.65; font-weight: 500;
+    margin-top: 28px; padding: 18px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r) var(--r) 0;
+    background: rgba(214,255,75,.04);
+    color: var(--mute); font-size: 13px; line-height: 1.7; font-weight: 500;
   }
-  .quote b { color: var(--ink); font-weight: 700; }
+  .quote b { color: var(--ink); font-weight: 750; }
+
+  .about-grid { display: grid; gap: 8px; margin-top: 12px; }
+  @media (min-width: 560px) { .about-grid { grid-template-columns: repeat(3, 1fr); } }
+  .about-card {
+    border: 1px solid var(--line); border-radius: var(--r); padding: 14px;
+    background: rgba(255,255,255,.02);
+  }
+  .about-card h4 { font-family: var(--display); font-size: 14px; margin-bottom: 6px; letter-spacing: -0.02em; }
+  .about-card p { font-size: 12px; color: var(--mute); line-height: 1.55; }
+  .change-list { margin: 12px 0 0; padding-left: 18px; color: var(--mute); font-size: 12px; line-height: 1.75; }
+
+  .site-footer {
+    margin-top: 42px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: grid; gap: 18px; text-align: left; color: var(--mute); font-size: 12px;
+  }
+  @media (min-width: 560px) { .site-footer { grid-template-columns: 1.5fr 1fr 1fr; } }
+  .site-footer strong {
+    display: block; color: var(--ink); margin-bottom: 8px; font-size: 12px;
+    font-family: var(--display); letter-spacing: -0.02em;
+  }
+  .site-footer a, .site-footer button.linkish {
+    color: var(--mute); text-decoration: none; display: block; padding: 3px 0;
+    background: none; border: 0; font: inherit; text-align: left;
+  }
+  .site-footer a:hover, .site-footer button.linkish:hover { color: var(--accent); }
+  .legal { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--faint); }
+  .site-footer .meta { margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
 
   .fab {
     position: fixed; right: max(16px, env(safe-area-inset-right));
     bottom: max(18px, env(safe-area-inset-bottom)); z-index: 20;
-    appearance: none; border: 0;
-    background: var(--ink); color: #0a0c10;
-    font: inherit; font-family: Sora, sans-serif; font-weight: 700; font-size: 13px;
-    padding: 15px 18px; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 16px 40px rgba(0,0,0,.4);
-    transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+    border: 0; border-radius: 999px; min-width: 64px; height: 48px; padding: 0 16px;
+    background: var(--accent); color: var(--accent-ink);
+    font: inherit; font-size: 13px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(214,255,75,.22);
   }
-  .fab:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(45,212,191,.18); }
-  .fab:active { transform: scale(.97); }
+
+  .boot {
+    position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+    background: var(--bg); transition: opacity .45s var(--ease), visibility .45s;
+  }
+  .boot.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .boot.gone { display: none; }
+  .boot-inner { width: min(280px, 78vw); text-align: left; }
+  .boot-logo {
+    font-family: var(--display); font-weight: 700; font-size: 32px; letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .boot-logo span { color: var(--accent); }
+  .boot-bar {
+    height: 2px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; margin-bottom: 10px;
+  }
+  .boot-bar i {
+    display: block; height: 100%; width: 0; background: var(--accent);
+    animation: load 1.05s var(--ease) forwards;
+  }
+  @keyframes load { to { width: 100%; } }
+  .boot-cap { color: var(--faint); font-size: 11px; font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 
   .gate {
-    display: none; position: fixed; inset: 0; z-index: 50;
-    place-items: center; padding: 20px;
-    background: rgba(5,7,10,.82);
-    cursor: default;
+    position: fixed; inset: 0; z-index: 40; display: none; place-items: center;
+    background: rgba(0,0,0,.55); padding: 18px;
   }
   .gate.on { display: grid; }
   .gate-card {
-    width: min(380px, 100%);
-    padding: 28px 20px 18px;
-    border: 1px solid var(--line2);
-    border-radius: 24px;
-    background: rgba(16,20,28,.94);
-    box-shadow: var(--shadow);
-    text-align: center;
+    width: min(400px, 100%); border: 1px solid var(--line2); border-radius: 18px;
+    background: #141416; padding: 20px; box-shadow: var(--shadow);
   }
-  .gate-card h2 { font-family: Sora, sans-serif; font-size: 22px; letter-spacing: -.03em; margin-bottom: 8px; }
-  .gate-card p { color: var(--mute); font-size: 14px; margin-bottom: 18px; line-height: 1.5; font-weight: 500; }
-  .gate-actions { display: grid; gap: 10px; }
+  .gate-card h2 { font-family: var(--display); font-size: 22px; margin-bottom: 8px; letter-spacing: -0.03em; }
+  .gate-card p { color: var(--mute); font-size: 13px; margin-bottom: 14px; }
+  .gate-actions { display: grid; gap: 8px; }
   .gate-actions button {
-    min-height: 52px; border-radius: 16px; border: 1px solid var(--line);
-    background: rgba(255,255,255,.04); color: var(--ink);
-    font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-    transition: .18s var(--ease);
+    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    color: var(--ink); border-radius: 12px; padding: 12px 14px; font: inherit; font-weight: 650; text-align: left;
   }
-  .gate-actions button:hover { border-color: rgba(45,212,191,.4); background: rgba(45,212,191,.08); }
-  .gate-actions button:active { background: rgba(45,212,191,.14); }
-  .gate-actions .ghost {
-    background: transparent; color: var(--mute); font-weight: 600; min-height: 42px; border-color: transparent;
-  }
+  .gate-actions .ghost { color: var(--mute); }
 
   .arena {
-    display: none; position: fixed; inset: 0; z-index: 30;
-    flex-direction: column; background: rgba(9,11,16,.98); padding: 14px;
-    padding-top: max(14px, env(safe-area-inset-top));
+    position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column;
+    background: rgba(10,10,11,.92); backdrop-filter: blur(10px); padding: 14px;
   }
   .arena.on { display: flex; }
   .arena-head {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; padding: 4px 2px 14px; color: var(--mute); font-size: 14px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 12px; max-width: 760px; width: 100%; margin-left: auto; margin-right: auto;
   }
-  .arena-head b { color: var(--amber); }
-  .arena-head button, .gbtn {
-    border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink);
-    font: inherit; font-size: 13px; font-weight: 600; padding: 10px 14px; border-radius: 14px;
-    cursor: pointer; min-height: 44px;
+  .arena-head span { font-family: var(--display); font-weight: 750; letter-spacing: -0.02em; }
+  #arenaQuit {
+    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12px; font-weight: 700;
   }
   .arena-body {
     flex: 1; min-height: 0; overflow: auto;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px;
+    max-width: 760px; width: 100%; margin: 0 auto;
   }
-  .arena-tip { text-align: center; color: var(--mute); font-size: 12px; padding-top: 8px; font-weight: 500; }
-  canvas.board {
-    width: min(100%, 360px); height: auto; image-rendering: pixelated;
-    border: 1px solid var(--line); border-radius: 18px; background: #0c1018; touch-action: none;
-    box-shadow: var(--shadow);
-  }
-  .pad {
-    display: grid; grid-template-columns: 64px 64px 64px; grid-template-rows: 52px 52px 52px;
-    gap: 8px; user-select: none;
-  }
-  .pad .u { grid-column: 2; } .pad .l { grid-column: 1; grid-row: 2; }
-  .pad .d { grid-column: 2; grid-row: 2; } .pad .r { grid-column: 3; grid-row: 2; }
-  .pad .sp { grid-column: 1 / 4; grid-row: 3; font-size: 12px; }
-  .grid-btns { display: grid; gap: 8px; width: min(100%, 340px); }
-  .grid-btns.g2 { grid-template-columns: repeat(2,1fr); }
-  .grid-btns.g3 { grid-template-columns: repeat(3,1fr); }
-  .grid-btns.g4 { grid-template-columns: repeat(4,1fr); }
-  .grid-btns.g5 { grid-template-columns: repeat(5,1fr); }
-  .grid-btns.g6 { grid-template-columns: repeat(6,1fr); }
-  .cell {
-    aspect-ratio: 1; border: 1px solid var(--line); border-radius: 14px;
-    background: rgba(255,255,255,.04); color: var(--ink);
-    font: inherit; font-size: clamp(14px, 4vw, 20px); cursor: pointer;
-  }
-  .cell.on { background: rgba(245,185,66,.18); color: var(--amber); }
-  .cell.gone { visibility: hidden; }
-  .cell.bad { background: rgba(251,113,133,.18); color: var(--rose); }
-  .cell.ok { background: rgba(52,211,153,.16); color: var(--ok); }
-  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .msg { min-height: 1.4em; text-align: center; color: var(--amber); font-size: 14px; font-weight: 600; }
-  .gbtn.wide { width: min(100%, 320px); }
-  .gbtn.amber { border-color: rgba(245,185,66,.35); color: var(--amber); }
+  .arena-tip { color: var(--mute); font-size: 12px; text-align: center; max-width: 760px; margin: 8px auto 0; }
+  .board, .draw-board, .sand-board { border-radius: 14px; border: 1px solid var(--line); background: #0b0d12; max-width: 100%; }
+  .msg { color: var(--mute); font-size: 13px; }
 
-  footer {
-    margin-top: 36px; text-align: center; color: var(--mute); font-size: 12px; font-weight: 500;
+  .tool {
+    width: min(100%, 420px); margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
   }
-  footer .meta { margin-top: 8px; opacity: .8; font-family: "JetBrains Mono", monospace; font-size: 11px; }
+  .tool .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tool .row > * { flex: 1 1 auto; }
+  .tool label { font-size: 12px; color: var(--mute); display: block; margin-bottom: 4px; }
+  .tool input, .tool select, .tool textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(255,255,255,.03); color: var(--ink); font: inherit; padding: 10px 12px;
+  }
+  .tool textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+  .tool .out {
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    background: rgba(0,0,0,.28); font-family: var(--mono);
+    font-size: 13px; word-break: break-all; white-space: pre-wrap; min-height: 44px;
+  }
+  .tool .big {
+    font-family: var(--display);
+    font-size: clamp(42px, 12vw, 72px); font-weight: 800; letter-spacing: -0.05em;
+    text-align: center; padding: 18px 8px; line-height: 1;
+  }
+  .tool .swatch {
+    height: 88px; border-radius: 16px; border: 1px solid var(--line);
+  }
+  .tool .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool .chip {
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; background: rgba(255,255,255,.03);
+    font: inherit; color: var(--ink); min-height: 40px;
+  }
+  .tool .chip.on { border-color: rgba(214,255,75,.55); background: rgba(214,255,75,.1); color: var(--accent); }
+  .tool .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tool .palette button {
+    aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); padding: 0;
+  }
+  .breath-ring {
+    width: min(70vw, 240px); height: min(70vw, 240px); margin: 12px auto; border-radius: 50%;
+    border: 1px solid rgba(214,255,75,.35); display: grid; place-items: center;
+    transition: transform 4s ease-in-out, background .4s;
+    background: radial-gradient(circle at 30% 30%, rgba(214,255,75,.22), rgba(138,160,255,.12));
+  }
 
-  /* —— FX: 奶龙黄果冻风（与指针配色一致） —— */
+  .toast-stack {
+    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+    z-index: 25; display: flex; flex-direction: column; gap: 8px; width: min(420px, calc(100% - 24px));
+    pointer-events: none;
+  }
+  .toast {
+    border: 1px solid var(--line2); background: rgba(20,20,22,.94); color: var(--ink);
+    border-radius: 12px; padding: 10px 12px; font-size: 13px; box-shadow: var(--shadow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game, .zone, .feat { transition: none; }
+  }
+
+
+  .zones-panel > h3 { margin-bottom: 12px; }
+  .ico-mark {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    font-family: var(--mono); font-size: 13px; font-weight: 650; color: var(--ink);
+    letter-spacing: -0.04em; flex: none;
+  }
+  .ico-mark.cat-tools { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+  .ico-mark.cat-links { color: #041018; background: #7dd3fc; border-color: transparent; }
+  .ico-mark.cat-toys { color: #1a1208; background: var(--warn); border-color: transparent; }
+  .ico-mark.cat-chill { color: #0c1020; background: var(--steel); border-color: transparent; }
+  .row-item.is-link .row-go { background: #7dd3fc; color: #041018; }
+  .ico-mark.cat-action, .ico-mark.cat-puzzle, .ico-mark.cat-board, .ico-mark.cat-reflex, .ico-mark.cat-casual {
+    color: var(--ink); background: rgba(255,255,255,.05);
+  }
+  .game .ico-mark { width: 44px; height: 44px; font-size: 14px; margin-bottom: 2px; }
+  .game .ico { display: none !important; }
+  .rows { display: flex; flex-direction: column; gap: 6px; }
+  .row-item {
+    appearance: none; width: 100%; text-align: left; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px;
+    background: rgba(255,255,255,.025);
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color .16s var(--ease), background .16s var(--ease);
+  }
+  .row-item:hover { border-color: rgba(214,255,75,.35); background: rgba(214,255,75,.04); }
+  .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row-item .name { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+  .row-item .sub { font-size: 11px; color: var(--faint); font-family: var(--mono); }
+  .row-item.has-best .sub { color: var(--accent); }
+  .row-go {
+    font-size: 11px; font-weight: 700; color: var(--accent-ink);
+    background: var(--accent); border-radius: 999px; padding: 6px 10px; flex: none;
+  }
+  .hero-badges { display: none !important; }
+  .recent-chip .ico-mark { width: 28px; height: 28px; font-size: 11px; border-radius: 8px; }
+
   #fx {
     position: fixed; inset: 0; z-index: 6; pointer-events: none !important;
     overflow: hidden; contain: strict;
@@ -778,7 +833,7 @@
     <div class="boot-inner">
       <div class="boot-logo">HAN<span>666</span></div>
       <div class="boot-bar"><i></i></div>
-      <div class="boot-cap">booting han666</div>
+      <div class="boot-cap">载入中</div>
     </div>
   </div>
   <div id="fx" aria-hidden="true"></div>
@@ -796,58 +851,49 @@
     </div>
 
     <nav class="site-nav" aria-label="站点导航">
-      <a href="#featured">精选</a>
+      <a href="#zonesPanel">分区</a>
       <a href="#gameSec">目录</a>
       <button type="button" data-jump-cat="tools">工具</button>
-      <button type="button" data-jump-cat="toys">玩具</button>
+      <button type="button" data-jump-cat="links">导航</button>
+      <button type="button" data-jump-cat="play">娱乐</button>
       <a href="#about">关于</a>
       <a href="#privacy">隐私</a>
     </nav>
 
     <header class="hero" id="brand">
-      <div class="eyebrow">Personal web utility · 本机优先</div>
+      <div class="eyebrow">本机网页工作台</div>
       <h1>HAN<span>666</span></h1>
-      <p>一个开箱即用的个人网页工作台：把常用小工具、解压玩具和经典小游戏收在同一处。无需注册，数据默认只保存在你正在用的这台设备。</p>
-      <div class="hero-badges">
-        <span>无需登录</span>
-        <span>本机存储</span>
-        <span>即开即用</span>
-        <span>持续收录</span>
-      </div>
+      <p>常用工具优先；玩具与氛围用来放慢；短游戏收在娱乐里。打开即用，不必登录，数据默认留在这台设备。</p>
       <div class="hero-actions">
-        <button type="button" id="playRandom">随机体验</button>
-        <button type="button" class="ghost" id="scrollGames">浏览全部</button>
+        <button type="button" id="scrollGames">打开目录</button>
+        <button type="button" class="ghost" id="playRandom">随便开一个</button>
       </div>
     </header>
 
-    <div class="panel">
-      <div class="stats" id="stats">
-        <div class="stat"><b id="statGames">0</b><span>可用应用</span></div>
-        <div class="stat"><b id="statRecords">0</b><span>本机成绩</span></div>
-        <div class="stat"><b id="statBest">—</b><span>今日心情</span></div>
-      </div>
+    <div class="panel zones-panel" id="zonesPanel">
+      <h3>从这里进 <span id="statLine">0 个应用</span></h3>
       <div class="zones" id="zones"></div>
     </div>
 
-    <div class="panel featured" id="featured">
-      <h3>今日精选 <span>编辑挑过的入口</span></h3>
-      <div class="feat-grid" id="featGrid"></div>
-    </div>
-
     <div class="panel recent" id="recentWrap" hidden>
-      <h3>最近使用 <span>继续上次</span></h3>
+      <h3>最近使用 <span>继续</span></h3>
       <div class="recent-list" id="recentList"></div>
     </div>
 
-    <div class="panel hall" id="hall">
-      <h3>成绩板 <span>仅本机可见</span></h3>
+    <div class="panel hall" id="hall" hidden>
+      <h3>本机成绩 <span>有记录才显示</span></h3>
       <div class="hall-list" id="hallList"></div>
+    </div>
+
+    <div id="featured" hidden aria-hidden="true"><div class="feat-grid" id="featGrid"></div></div>
+    <div id="stats" hidden aria-hidden="true">
+      <b id="statGames">0</b><b id="statRecords">0</b><span id="statBest">—</span>
     </div>
 
     <div class="toolbar" id="gameSec">
       <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
       <div class="search-wrap">
-        <input class="search" id="search" type="search" placeholder="搜索名称、分类或用途…" enterkeyhint="search" autocomplete="off">
+        <input class="search" id="search" type="search" placeholder="搜索工具、玩具或游戏…" enterkeyhint="search" autocomplete="off">
       </div>
     </div>
 
@@ -858,12 +904,12 @@
       <p style="color:var(--mute);font-size:13px;line-height:1.65;margin-top:8px">han666.online 是个人维护的静态网页站点，目标很简单：在手机或电脑浏览器里，快速打开一批「够用就好」的小应用。它不是应用商店，也不收集账号。</p>
       <div class="about-grid">
         <div class="about-card"><h4>本机优先</h4><p>成绩、便签、待办等默认写在浏览器本地存储，不经过服务器账号体系。</p></div>
-        <div class="about-card"><h4>打开即用</h4><p>一个页面收录多类入口：效率工具、解压玩具、氛围小应用，以及经典小游戏。</p></div>
+        <div class="about-card"><h4>打开即用</h4><p>工具是主体；玩具与氛围用来放慢；短游戏收在「娱乐」里，不抢主路径。</p></div>
         <div class="about-card"><h4>持续整理</h4><p>会不定期加新条目、改交互和文案。若某项不好用，优先修体验而不是堆功能。</p></div>
       </div>
       <ul class="change-list">
-        <li>已支持游戏 / 工具 / 玩具 / 氛围分类与搜索</li>
-        <li>精选区与分区入口，方便第一次访问</li>
+        <li>已支持工具 / 导航外链 / 玩具 / 氛围 / 娱乐分类与搜索</li>
+        <li>分区入口与目录筛选，方便第一次访问</li>
         <li>自定义指针与轻动效可在右上角开关</li>
       </ul>
     </section>
@@ -876,7 +922,7 @@
     </section>
 
     <div class="quote">
-      <b>使用建议</b>：把常用工具留在「最近使用」；需要安静时去氛围类；只想打发一分钟就开随机体验。
+      <b>使用建议</b>：工具是列表，娱乐是卡片；常用的会留在最近使用。
     </div>
 
     <footer class="site-footer">
@@ -888,10 +934,10 @@
       </div>
       <div>
         <strong>浏览</strong>
-        <a href="#featured">精选</a>
+        <a href="#zonesPanel">分区</a>
         <a href="#gameSec">完整目录</a>
-        <button type="button" class="linkish" data-jump-cat="tools">工具箱</button>
-        <button type="button" class="linkish" data-jump-cat="action">游戏</button>
+        <button type="button" class="linkish" data-jump-cat="tools">工具</button>
+        <button type="button" class="linkish" data-jump-cat="play">娱乐</button>
       </div>
       <div>
         <strong>站点</strong>
@@ -901,7 +947,7 @@
       </div>
     </footer>
   </div>
-  <button type="button" class="fab" id="fabRandom" aria-label="随机体验">随机</button>
+  <button type="button" class="fab" id="fabRandom" aria-label="随便开一个">随便</button>
 
   <div class="gate" id="gate" aria-hidden="true">
     <div class="gate-card">
@@ -949,14 +995,16 @@
   let FX = null;
   const CATS = [
     { id: 'all', label: '全部' },
+    { id: 'tools', label: '工具' },
+    { id: 'links', label: '导航' },
+    { id: 'toys', label: '玩具' },
+    { id: 'chill', label: '氛围' },
+    { id: 'play', label: '娱乐' },
     { id: 'action', label: '动作' },
     { id: 'puzzle', label: '益智' },
     { id: 'board', label: '棋牌' },
     { id: 'reflex', label: '反应' },
     { id: 'casual', label: '休闲' },
-    { id: 'tools', label: '工具' },
-    { id: 'toys', label: '玩具' },
-    { id: 'chill', label: '氛围' },
   ];
   const CAT_MAP = {
     action: ['snake','tetris','flappy','breakout','pong','dodge','invader','runner','doodle','bounce','catch','stack','balloon','aim','shrink'],
@@ -964,24 +1012,55 @@
     board: ['c4','ttt','othello','bj','hilo','rps'],
     reflex: ['simon','piano','whack','color','stroop','react','tap10','clicker','stopclk','math','sort','digits'],
     casual: ['hangman','wordle','type','quiz','slots','guess','dice'],
-    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','casefold','uuid','counter','decision','stamp','wordcount','percent','markdown','regex','worldtime','lorem','morse','focus','metronome','coin'],
-    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','scramble'],
-    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain'],
+    tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','casefold','uuid','counter','decision','stamp','wordcount','percent','markdown','regex','worldtime','lorem','morse','focus','metronome','coin','bmi','rmbupper','urlcodec','slugify','randnum','randpick','validate','daysbetween','tipcalc','loan','binhex','htmlent','linetools','difftext','strength','uuidbatch','cronish','colorcontrast2','jwtlook','ascii','roman','prime','hashlite','clipboard','weekday','progressbar','invoice','morsebeep'],
+    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','scramble','wrap','pendulum','orbit2','fireworks','flipcard','shake','typewriter','mirror'],
+    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain','snow','candle','waves','orbit','fireplace','aquarium'],
+    links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-product','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
   };
   const CAT_DESC = {
-    action: '反应快一点的经典玩法',
+    tools: '换算、文本、计时与日常小工具',
+    links: '常用网站一键跳转（新标签打开）',
+    toys: '动手玩一下，不记成绩也行',
+    chill: '呼吸、声景、星空一类慢页面',
+    play: '短局娱乐合集',
+    action: '节奏更快的短局',
     puzzle: '动脑、摆弄、慢慢推进',
-    board: '短对局，适合两人轮流',
-    reflex: '手速与注意力训练',
-    casual: '轻松一点的文字与运气',
-    tools: '日常能用上的小工具',
-    toys: '没目的，图个手感',
-    chill: '放慢一点的氛围页',
+    board: '短对局，适合轮流',
+    reflex: '手速与注意力',
+    casual: '文字与运气向的轻松局',
   };
-  const FEATURED = ['notes','timer','snake','2048','breath','draw','passgen','starfield'];
+  const PLAY_CATS = new Set(['action','puzzle','board','reflex','casual']);
+  const FEATURED = ['notes','timer','passgen','todo'];
   function catOf(id) {
     for (const [k, arr] of Object.entries(CAT_MAP)) if (arr.includes(id)) return k;
-    return 'casual';
+    return 'tools';
+  }
+  function isToolish(g) { return g.cat === 'tools'; }
+  function isLinkish(g) { return g.cat === 'links' || !!g.href; }
+  function isPlayish(g) { return PLAY_CATS.has(g.cat); }
+  function openHref(url) {
+    if (!url) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  function markOf(g) {
+    if (g.mark) return g.mark;
+    const map = {
+      calc:'计', timer:'时', passgen:'密', colorpick:'色', units:'换', b64:'码', jsonfmt:'{}', notes:'笔', todo:'待',
+      casefold:'Aa', uuid:'ID', counter:'数', decision:'或', stamp:'戳', wordcount:'字', percent:'%', markdown:'MD',
+      regex:'.*', worldtime:'钟', lorem:'文', morse:'摩', focus:'专', metronome:'拍', coin:'币',
+      draw:'绘', sand:'沙', bubbles:'泡', wheel:'转', confetti:'彩', pixels:'点', spark:'芒', balls:'球',
+      ripple:'波', matrix:'阵', scramble:'扰', breath:'息', lantern:'灯', noise:'声', palette:'配',
+      bigclock:'钟', starfield:'空', quotes:'语', rain:'雨',
+      snake:'蛇', tetris:'块', flappy:'鸟', breakout:'砖', '2048':'数', pong:'乒', dodge:'躲',
+      bmi:'体', rmbupper:'元', urlcodec:'链', slugify:'SL', randnum:'随', randpick:'抽', validate:'验',
+      daysbetween:'日', tipcalc:'小费', loan:'贷', binhex:'进制', htmlent:'<>', linetools:'行', difftext:'差',
+      strength:'强', uuidbatch:'批', cronish:'CR', colorcontrast2:'比', jwtlook:'JW', ascii:'AS', roman:'罗',
+      prime:'质', hashlite:'哈希', clipboard:'贴', weekday:'周', progressbar:'度', invoice:'票', morsebeep:'嘀',
+      wrap:'膜', pendulum:'摆', orbit2:'轨', fireworks:'焰', flipcard:'翻', shake:'震', typewriter:'机', mirror:'镜',
+      snow:'雪', candle:'烛', waves:'浪', orbit:'环', fireplace:'火', aquarium:'鱼'
+    };
+    if (map[g.id]) return map[g.id];
+    return String(g.name || g.id || '?').replace(/\s/g,'').slice(0,1);
   }
   function recentIds() {
     try { return JSON.parse(localStorage.getItem('han666-recent') || '[]'); } catch { return []; }
@@ -993,7 +1072,8 @@
   function launch(g) {
     if (!g) return;
     pushRecent(g.id);
-    g.run();
+    if (g.href) { openHref(g.href); refreshChrome(); return; }
+    if (typeof g.run === 'function') g.run();
     refreshChrome();
   }
 
@@ -2966,6 +3046,369 @@
   }
 
 
+
+  function playBmi() {
+    const box = toolShell('BMI', '身高体重指数');
+    const h = el('input', { type: 'number', value: '170', placeholder: '身高 cm' });
+    const w = el('input', { type: 'number', value: '60', placeholder: '体重 kg' });
+    const out = el('div', { className: 'out', text: '' });
+    const go = () => {
+      const m = (+h.value)/100, kg=+w.value; if (!m || !kg) return;
+      const bmi = kg/(m*m);
+      let tip = '偏瘦'; if (bmi>=18.5) tip='正常'; if (bmi>=24) tip='偏高'; if (bmi>=28) tip='较高';
+      out.textContent = 'BMI ' + bmi.toFixed(1) + '\n参考：' + tip;
+    };
+    h.oninput=w.oninput=go; box.append(el('div',{},[el('label',{text:'身高 cm'}),h]), el('div',{},[el('label',{text:'体重 kg'}),w]), out); go();
+  }
+  function playRmbupper() {
+    const box = toolShell('金额大写', '人民币大写');
+    const inp = el('input', { type: 'number', value: '1234.56', step: '0.01' });
+    const out = el('div', { className: 'out', text: '' });
+    const digits = '零壹贰叁肆伍陆柒捌玖';
+    const go = () => {
+      let n = Math.round((+inp.value||0)*100);
+      if (n>1e12) { out.textContent='太大了'; return; }
+      const frac = n % 100; n = (n/100)|0;
+      const units = ['元','万','亿'];
+      const secs = [];
+      let i=0;
+      while (n>0 && i<3) { secs.push(n%10000); n=(n/10000)|0; i++; }
+      const four = (x) => {
+        const u=['','拾','佰','仟']; let s='', z=false;
+        for (let k=0;k<4;k++){ const d=x%10; x=(x/10)|0; if(!d){z=!!s; continue;} if(z)s='零'+s; s=digits[d]+u[k]+s; z=false; }
+        return s || '';
+      };
+      let s=''; secs.forEach((v,i)=>{ if(!v && !s) return; const p=four(v); if(p) s=p+units[i]+s; else if(s && !s.startsWith('零')) s='零'+s; });
+      if (!s) s='零元'; else if (!s.includes('元')) s+='元';
+      const j=(frac/10)|0, f=frac%10;
+      if (!frac) s+='整'; else { if(j) s+=digits[j]+'角'; else s+='零'; if(f) s+=digits[f]+'分'; }
+      out.textContent = s;
+    };
+    inp.oninput=go; box.append(inp, out, el('button',{className:'gbtn',type:'button',text:'复制',onClick:()=>copyText(out.textContent)})); go();
+  }
+  function playUrlcodec() {
+    const box = toolShell('URL 编解码', 'encodeURIComponent');
+    const ta = el('textarea', {}); ta.value='你好 han666';
+    const out = el('div', { className:'out', text:'' });
+    box.append(ta, el('div',{className:'row'},[
+      el('button',{className:'gbtn sp',type:'button',text:'编码',onClick:()=>{ out.textContent=encodeURIComponent(ta.value); }}),
+      el('button',{className:'gbtn',type:'button',text:'解码',onClick:()=>{ try{out.textContent=decodeURIComponent(ta.value.trim());}catch(e){out.textContent=String(e.message||e);} }}),
+    ]), out);
+  }
+  function playSlugify() {
+    const box = toolShell('Slug', '标题转链接片段');
+    const inp = el('input', { type:'text', value:'Hello HAN 666 工作台' });
+    const out = el('div', { className:'out', text:'' });
+    const go = () => { out.textContent = inp.value.toLowerCase().trim().replace(/[\s_]+/g,'-').replace(/[^a-z0-9\u4e00-\u9fff-]/g,'').replace(/-+/g,'-'); };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playRandnum() {
+    const box = toolShell('随机数', '闭区间');
+    const a=el('input',{type:'number',value:'1'}), b=el('input',{type:'number',value:'100'});
+    const out=el('div',{className:'out big',text:'?'}); out.style.fontSize='48px';
+    const go=()=>{ const lo=+a.value, hi=+b.value; const x=Math.min(lo,hi), y=Math.max(lo,hi); out.textContent=String((Math.random()*(y-x+1)+x)|0); };
+    box.append(el('div',{className:'row'},[a,b]), el('button',{className:'gbtn sp',type:'button',text:'抽一个',onClick:go}), out);
+  }
+  function playRandpick() {
+    const box = toolShell('随机抽签', '一行一个选项');
+    const ta=el('textarea',{}); ta.value='火锅\n面条\n自己做';
+    const out=el('div',{className:'out big',text:'?'}); out.style.fontSize='28px';
+    box.append(ta, el('button',{className:'gbtn sp',type:'button',text:'抽',onClick:()=>{
+      const arr=ta.value.split(/\n+/).map(s=>s.trim()).filter(Boolean); out.textContent = arr.length? arr[Math.random()*arr.length|0] : '?';
+    }}), out);
+  }
+  function playValidate() {
+    const box = toolShell('格式校验', '手机 / 邮箱 / 网址');
+    const inp=el('input',{type:'text',placeholder:'粘贴内容'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{
+      const s=inp.value.trim();
+      out.textContent = [
+        '手机：' + (/^1\d{10}$/.test(s)?'像是':'不像'),
+        '邮箱：' + (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)?'像是':'不像'),
+        '网址：' + (/^https?:\/\/\S+$/i.test(s)?'像是':'不像'),
+      ].join('\n');
+    };
+    inp.oninput=go; box.append(inp,out);
+  }
+  function playDaysbetween() {
+    const box = toolShell('日期间隔', '两个日期差几天');
+    const a=el('input',{type:'date'}), b=el('input',{type:'date'});
+    const t=new Date(); a.value=b.value=t.toISOString().slice(0,10);
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const d1=new Date(a.value), d2=new Date(b.value); if(isNaN(+d1)||isNaN(+d2))return; const days=Math.round((d2-d1)/86400000); out.textContent='相差 '+days+' 天'; };
+    a.onchange=b.onchange=go; box.append(a,b,out); go();
+  }
+  function playTipcalc() {
+    const box = toolShell('小费拆分', '人均多少');
+    const bill=el('input',{type:'number',value:'200'}), tip=el('input',{type:'number',value:'10'}), n=el('input',{type:'number',value:'3'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const b=+bill.value||0, t=(+tip.value||0)/100, p=Math.max(1,+n.value||1); const total=b*(1+t); out.textContent='总额 '+total.toFixed(2)+'\n人均 '+(total/p).toFixed(2); };
+    ;[bill,tip,n].forEach(x=>x.oninput=go); box.append(el('label',{text:'账单'}),bill,el('label',{text:'小费%'}),tip,el('label',{text:'人数'}),n,out); go();
+  }
+  function playLoan() {
+    const box = toolShell('月供估算', '等额本息近似');
+    const amt=el('input',{type:'number',value:'1000000'}), years=el('input',{type:'number',value:'30'}), rate=el('input',{type:'number',value:'3.5'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{
+      const P=+amt.value||0, n=Math.max(1,(+years.value||1)*12), r=(+rate.value||0)/100/12;
+      const m = r===0? P/n : P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+      out.textContent='月供约 '+m.toFixed(2)+'\n总还款约 '+(m*n).toFixed(2);
+    };
+    ;[amt,years,rate].forEach(x=>x.oninput=go); box.append(el('label',{text:'本金'}),amt,el('label',{text:'年限'}),years,el('label',{text:'年利率%'}),rate,out); go();
+  }
+  function playBinhex() {
+    const box = toolShell('进制转换', '十 / 二 / 十六');
+    const inp=el('input',{type:'text',value:'255'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const n=parseInt(inp.value.trim(), 10); if(Number.isNaN(n)){out.textContent='无效';return;} out.textContent='十进制 '+n+'\n二进制 '+n.toString(2)+'\n十六进制 '+n.toString(16).toUpperCase(); };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playHtmlent() {
+    const box = toolShell('HTML 实体', '转义 / 还原基础');
+    const ta=el('textarea',{}); ta.value='<div class="x">A&B</div>';
+    const out=el('div',{className:'out',text:''});
+    box.append(ta, el('div',{className:'row'},[
+      el('button',{className:'gbtn sp',type:'button',text:'转义',onClick:()=>{ out.textContent=ta.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }}),
+      el('button',{className:'gbtn',type:'button',text:'还原',onClick:()=>{ const d=document.createElement('textarea'); d.innerHTML=ta.value; out.textContent=d.value; }}),
+    ]), out);
+  }
+  function playLinetools() {
+    const box = toolShell('行处理', '排序 / 去重 / 反转');
+    const ta=el('textarea',{}); ta.value='b\na\nc\na';
+    const out=el('div',{className:'out',text:''});
+    const lines=()=>ta.value.split(/\n/);
+    box.append(ta, el('div',{className:'chips'},[
+      el('button',{className:'chip',type:'button',text:'排序',onClick:()=>{ out.textContent=lines().slice().sort((a,b)=>a.localeCompare(b,'zh')).join('\n'); }}),
+      el('button',{className:'chip',type:'button',text:'去重',onClick:()=>{ out.textContent=[...new Set(lines())].join('\n'); }}),
+      el('button',{className:'chip',type:'button',text:'反转',onClick:()=>{ out.textContent=lines().slice().reverse().join('\n'); }}),
+      el('button',{className:'chip',type:'button',text:'去空行',onClick:()=>{ out.textContent=lines().filter(s=>s.trim()).join('\n'); }}),
+    ]), out);
+  }
+  function playDifftext() {
+    const box = toolShell('两段对比', '按行找不同');
+    const a=el('textarea',{}), b=el('textarea',{}); a.value='一\n二\n三'; b.value='一\n二改\n三';
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{
+      const A=a.value.split(/\n/), B=b.value.split(/\n/), n=Math.max(A.length,B.length); const rows=[];
+      for(let i=0;i<n;i++){ if((A[i]||'')===(B[i]||'')) continue; rows.push('L'+(i+1)+'\n- '+(A[i]||'')+'\n+ '+(B[i]||'')); }
+      out.textContent = rows.length? rows.join('\n\n') : '完全相同';
+    };
+    a.oninput=b.oninput=go; box.append(a,b,out); go();
+  }
+  function playStrength() {
+    const box = toolShell('密码强度', '本地粗评');
+    const inp=el('input',{type:'text',value:'Han666!'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const s=inp.value; let sc=0; if(s.length>=8)sc++; if(s.length>=12)sc++; if(/[a-z]/.test(s)&&/[A-Z]/.test(s))sc++; if(/\d/.test(s))sc++; if(/[^A-Za-z0-9]/.test(s))sc++; const tip=['很弱','弱','一般','较好','强','很强'][sc]||'很弱'; out.textContent=tip+'（'+sc+'/5）'; };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playUuidbatch() {
+    const box = toolShell('批量 UUID', '一次 10 个');
+    const out=el('div',{className:'out',text:''});
+    const gen=()=>{ const mk=()=> (crypto.randomUUID?crypto.randomUUID():Math.random().toString(16).slice(2)); out.textContent=Array.from({length:10},mk).join('\n'); };
+    box.append(el('button',{className:'gbtn sp',type:'button',text:'生成',onClick:gen}), el('button',{className:'gbtn',type:'button',text:'复制',onClick:()=>copyText(out.textContent)}), out); gen();
+  }
+  function playCronish() {
+    const box = toolShell('Cron 说明', '五段表达式白话');
+    const inp=el('input',{type:'text',value:'0 9 * * 1-5'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const p=inp.value.trim().split(/\s+/); if(p.length<5){out.textContent='需要 5 段：分 时 日 月 周';return;} out.textContent=['分: '+p[0],'时: '+p[1],'日: '+p[2],'月: '+p[3],'周: '+p[4],'（仅帮助阅读，不是完整解析器）'].join('\n'); };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playColorcontrast2() {
+    const box = toolShell('对比度', 'WCAG 粗算');
+    const a=el('input',{type:'color',value:'#000000'}), b=el('input',{type:'color',value:'#d6ff4b'});
+    const out=el('div',{className:'out',text:''});
+    const lum=(hex)=>{ const n=parseInt(hex.slice(1),16), r=(n>>16)/255,g=((n>>8)&255)/255,bl=(n&255)/255; const f=v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); return 0.2126*f(r)+0.7152*f(g)+0.0722*f(bl); };
+    const go=()=>{ const L1=lum(a.value),L2=lum(b.value); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); out.textContent='对比度 '+ratio.toFixed(2)+':1\nAA 正文≥4.5，大字≥3'; };
+    a.oninput=b.oninput=go; box.append(el('div',{className:'row'},[a,b]),out); go();
+  }
+  function playJwtlook() {
+    const box = toolShell('JWT 查看', '只拆 payload，不验证签名');
+    const ta=el('textarea',{placeholder:'header.payload.sig'});
+    const out=el('div',{className:'out',text:''});
+    const b64=(s)=>{ try{ return decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))); }catch(e){ return null; } };
+    box.append(ta, el('button',{className:'gbtn sp',type:'button',text:'解析',onClick:()=>{
+      const parts=ta.value.trim().split('.'); if(parts.length<2){out.textContent='格式不对';return;}
+      const h=b64(parts[0]), p=b64(parts[1]);
+      try{ out.textContent = JSON.stringify({header:JSON.parse(h),payload:JSON.parse(p)},null,2); }catch(e){ out.textContent=(h||'')+'\n---\n'+(p||'解析失败'); }
+    }}), out);
+  }
+  function playAscii() {
+    const box = toolShell('ASCII 表', '32–126');
+    const out=el('div',{className:'out',text:''});
+    out.textContent = Array.from({length:95},(_,i)=>{ const n=i+32; return n+'\t'+String.fromCharCode(n); }).join('\n');
+    box.append(out);
+  }
+  function playRoman() {
+    const box = toolShell('罗马数字', '1–3999');
+    const inp=el('input',{type:'number',value:'2026',min:'1',max:'3999'});
+    const out=el('div',{className:'out',text:''});
+    const table=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+    const go=()=>{ let n=Math.max(1,Math.min(3999,+inp.value||1)), s=''; for(const [v,sym] of table){ while(n>=v){s+=sym;n-=v;} } out.textContent=s; };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playPrime() {
+    const box = toolShell('质数判断', '本地计算');
+    const inp=el('input',{type:'number',value:'97'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const n=Math.floor(+inp.value); if(n<2){out.textContent='不是质数';return;} let ok=true; for(let i=2;i*i<=n;i++) if(n%i===0){ok=false;break;} out.textContent=ok?'是质数':'不是质数'; };
+    inp.oninput=go; box.append(inp,out); go();
+  }
+  function playHashlite() {
+    const box = toolShell('简易指纹', '非加密，仅本地字符串摘要');
+    const ta=el('textarea',{}); ta.value='han666';
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ let h=2166136261>>>0; const s=ta.value; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } out.textContent='FNV-1a 32bit: '+(h>>>0).toString(16).padStart(8,'0'); };
+    ta.oninput=go; box.append(ta,out); go();
+  }
+  function playClipboard() {
+    const box = toolShell('剪贴板', '读取需你允许权限');
+    const out=el('div',{className:'out',text:''});
+    box.append(el('div',{className:'row'},[
+      el('button',{className:'gbtn sp',type:'button',text:'读取',onClick:async()=>{ try{ out.textContent=await navigator.clipboard.readText(); }catch(e){ out.textContent='无法读取：'+e; } }}),
+      el('button',{className:'gbtn',type:'button',text:'写入示例',onClick:async()=>{ try{ await navigator.clipboard.writeText('来自 han666'); out.textContent='已写入'; }catch(e){ out.textContent=String(e); } }}),
+    ]), out);
+  }
+  function playWeekday() {
+    const box = toolShell('星期查询', '任意日期');
+    const inp=el('input',{type:'date'}); inp.value=new Date().toISOString().slice(0,10);
+    const out=el('div',{className:'out',text:''});
+    const names=['日','一','二','三','四','五','六'];
+    const go=()=>{ const d=new Date(inp.value+'T00:00:00'); out.textContent='星期'+names[d.getDay()]+'\n今年第 ' + (Math.floor((d - new Date(d.getFullYear(),0,1))/86400000)+1) + ' 天'; };
+    inp.onchange=go; box.append(inp,out); go();
+  }
+  function playProgressbar() {
+    const box = toolShell('进度条', '百分比可视化');
+    const inp = el('input', { type: 'range', min: '0', max: '100', value: '36' });
+    const bar = el('div', {});
+    bar.setAttribute('style', 'height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden');
+    const fill = el('div', {});
+    fill.setAttribute('style', 'height:100%;width:36%;background:var(--accent)');
+    bar.appendChild(fill);
+    const out = el('div', { className: 'out', text: '36%' });
+    inp.oninput = () => { fill.style.width = inp.value + '%'; out.textContent = inp.value + '%'; };
+    box.append(inp, bar, out);
+  }
+  function playInvoice() {
+    const box = toolShell('报价小条', '本机草稿');
+    const name=el('input',{type:'text',value:'设计调整'}), price=el('input',{type:'number',value:'800'}), qty=el('input',{type:'number',value:'1'});
+    const out=el('div',{className:'out',text:''});
+    const go=()=>{ const t=(+price.value||0)*(+qty.value||0); out.textContent=name.value+'\n单价 '+price.value+' × '+qty.value+'\n合计 '+t.toFixed(2)+'\n——\nhan666 本机草稿'; };
+    ;[name,price,qty].forEach(x=>x.oninput=go); box.append(name,price,qty,out); go();
+  }
+  function playMorsebeep() {
+    const box = toolShell('摩斯播报', '短句转嘀嘀');
+    const inp=el('input',{type:'text',value:'HI'});
+    let ctxA=null;
+    const beep=(ms,f=700)=>{ if(!ctxA) ctxA=new (window.AudioContext||window.webkitAudioContext)(); const o=ctxA.createOscillator(),g=ctxA.createGain(); o.frequency.value=f; g.gain.value=0.04; o.connect(g); g.connect(ctxA.destination); o.start(); setTimeout(()=>o.stop(),ms); };
+    const map={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+    box.append(inp, el('button',{className:'gbtn sp',type:'button',text:'播放',onClick:async()=>{
+      const s=inp.value.toUpperCase();
+      for(const ch of s){ if(ch===' '){ await new Promise(r=>setTimeout(r,400)); continue; } const code=map[ch]; if(!code) continue;
+        for(const d of code){ beep(d==='.'?90:240); await new Promise(r=>setTimeout(r,d==='.'?180:360)); }
+        await new Promise(r=>setTimeout(r,240));
+      }
+    }}));
+    cleanup=()=>{ try{ctxA&&ctxA.close();}catch{} };
+  }
+
+  function playWrap() {
+    openArena('气泡膜', '点破');
+    const grid=el('div',{}); grid.style.cssText='display:grid;grid-template-columns:repeat(8,1fr);gap:8px;width:min(360px,100%)';
+    for(let i=0;i<48;i++){ const b=el('button',{className:'gbtn',type:'button',text:'●'}); b.style.borderRadius='50%'; b.onclick=()=>{ b.textContent='·'; b.disabled=true; if(FX&&FX.pop)FX.pop(innerWidth/2,innerHeight/2); }; grid.appendChild(b); }
+    arenaBody.appendChild(grid);
+  }
+  function playPendulum() {
+    openArena('钟摆', '跟着晃');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'360'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); let t=0,raf;
+    const loop=()=>{ t+=0.04; ctx.fillStyle='#0b0d12'; ctx.fillRect(0,0,360,360); const ang=Math.sin(t)*0.7; const x=180+Math.sin(ang)*140, y=40+Math.cos(ang)*140; ctx.strokeStyle='#d6ff4b'; ctx.beginPath(); ctx.moveTo(180,40); ctx.lineTo(x,y); ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2); ctx.fillStyle='#d6ff4b'; ctx.fill(); raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playOrbit2() {
+    openArena('轨道', '小球环绕');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'360'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); let t=0,raf;
+    const loop=()=>{ t+=0.02; ctx.fillStyle='rgba(8,10,14,.3)'; ctx.fillRect(0,0,360,360); ctx.beginPath(); ctx.arc(180,180,16,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+      for(let i=0;i<3;i++){ const a=t+i*2.1, r=50+i*40; ctx.beginPath(); ctx.arc(180+Math.cos(a)*r,180+Math.sin(a)*r,6,0,Math.PI*2); ctx.fillStyle='hsl('+(i*60+120)+',80%,60%)'; ctx.fill(); }
+      raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playFireworks() {
+    openArena('烟花', '点击绽放');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'420'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); let parts=[],raf;
+    const boom=(x,y)=>{ for(let i=0;i<40;i++){ const a=Math.random()*Math.PI*2,v=1+Math.random()*3; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue:Math.random()*360}); } };
+    const loop=()=>{ ctx.fillStyle='rgba(5,6,10,.25)'; ctx.fillRect(0,0,360,420); parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.life-=0.015; ctx.fillStyle='hsla('+p.hue+',90%,60%,'+p.life+')'; ctx.fillRect(p.x,p.y,2,2); }); parts=parts.filter(p=>p.life>0); raf=requestAnimationFrame(loop); };
+    loop(); canvas.onclick=(e)=>{ const r=canvas.getBoundingClientRect(); boom((e.clientX-r.left)*(360/r.width),(e.clientY-r.top)*(420/r.height)); };
+    cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playFlipcard() {
+    const box=toolShell('翻卡片', '记一下再翻');
+    let front=true; const card=el('button',{className:'gbtn sp',type:'button',text:'正面：深呼吸'});
+    card.style.minHeight='120px'; card.style.width='100%';
+    card.onclick=()=>{ front=!front; card.textContent=front?'正面：深呼吸':'背面：你已经慢了一拍'; };
+    box.append(card);
+  }
+  function playShake() {
+    openArena('振动板', '晃一下（若设备支持）');
+    const btn=el('button',{className:'gbtn sp',type:'button',text:'振动'});
+    btn.onclick=()=>{ try{ navigator.vibrate&&navigator.vibrate([40,30,40,30,80]); }catch{} if(FX&&FX.burst) FX.burst(innerWidth/2,innerHeight/2); };
+    arenaBody.appendChild(btn);
+  }
+  function playTypewriter() {
+    const box=toolShell('打字机', '看着字跳出来');
+    const lines=['工作台已就绪。','先做完，再做好。','HAN666'];
+    const out=el('div',{className:'out',text:''}); let timer;
+    const run=()=>{ clearInterval(timer); const s=lines[Math.random()*lines.length|0]; let i=0; out.textContent=''; timer=setInterval(()=>{ out.textContent=s.slice(0,++i); if(i>=s.length) clearInterval(timer); },40); };
+    box.append(out, el('button',{className:'gbtn sp',type:'button',text:'再来一句',onClick:run})); run(); cleanup=()=>clearInterval(timer);
+  }
+  function playMirror() {
+    const box=toolShell('镜像文本', '左右翻转观感');
+    const ta=el('textarea',{}); ta.value='HAN666';
+    const out=el('div',{className:'out',text:''}); out.style.transform='scaleX(-1)'; out.style.fontSize='28px';
+    const go=()=>{ out.textContent=ta.value; }; ta.oninput=go; box.append(ta,out); go();
+  }
+  function playSnow() {
+    openArena('下雪', '静静看');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'420'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); const flakes=Array.from({length:80},()=>({x:Math.random()*360,y:Math.random()*420,r:1+Math.random()*2,v:0.5+Math.random()*1.5})); let raf;
+    const loop=()=>{ ctx.fillStyle='rgba(8,12,20,.35)'; ctx.fillRect(0,0,360,420); ctx.fillStyle='#fff'; flakes.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(f.y/30)*0.3; if(f.y>420){f.y=-2;f.x=Math.random()*360;} ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); }); raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playCandle() {
+    openArena('烛光', '暖一点');
+    const layer=el('div',{}); layer.style.cssText='width:min(280px,80vw);height:280px;border-radius:50%;background:radial-gradient(circle at 50% 60%, #ffe08a, #ff7a18 45%, #1a0a00 70%);box-shadow:0 0 60px rgba(255,140,40,.35);';
+    arenaBody.appendChild(layer);
+  }
+  function playWaves() {
+    openArena('波浪', '慢起伏');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'220'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); let t=0,raf;
+    const loop=()=>{ t+=0.05; ctx.fillStyle='#071018'; ctx.fillRect(0,0,360,220); ctx.beginPath(); for(let x=0;x<=360;x++){ const y=110+Math.sin(x*0.03+t)*28+Math.sin(x*0.01+t*0.7)*12; x?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.lineTo(360,220); ctx.lineTo(0,220); ctx.closePath(); ctx.fillStyle='rgba(125,211,252,.35)'; ctx.fill(); raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playOrbit() {
+    playOrbit2();
+  }
+  function playFireplace() {
+    openArena('壁炉', '假火光');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'280'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); let parts=[],raf;
+    const loop=()=>{ if(Math.random()<0.5) parts.push({x:140+Math.random()*80,y:240,vy:-(1+Math.random()*2),life:1,w:6+Math.random()*10}); ctx.fillStyle='#100806'; ctx.fillRect(0,0,360,280); parts.forEach(p=>{ p.y+=p.vy; p.life-=0.02; ctx.fillStyle='rgba(255,'+((120+p.life*80)|0)+',40,'+p.life+')'; ctx.fillRect(p.x,p.y,p.w,p.w*1.4); }); parts=parts.filter(p=>p.life>0); raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+  function playAquarium() {
+    openArena('小鱼缸', '游来游去');
+    const canvas=el('canvas',{className:'sand-board',width:'360',height:'240'}); arenaBody.appendChild(canvas);
+    const ctx=canvas.getContext('2d'); const fish=Array.from({length:6},()=>({x:Math.random()*360,y:40+Math.random()*160,vx:0.6+Math.random(),hue:Math.random()*360})); let raf;
+    const loop=()=>{ ctx.fillStyle='#062033'; ctx.fillRect(0,0,360,240); fish.forEach(f=>{ f.x+=f.vx; if(f.x>380){f.x=-20;f.y=40+Math.random()*160;} ctx.fillStyle='hsl('+f.hue+',70%,60%)'; ctx.beginPath(); ctx.ellipse(f.x,f.y,12,7,0,0,Math.PI*2); ctx.fill(); }); raf=requestAnimationFrame(loop); };
+    loop(); cleanup=()=>cancelAnimationFrame(raf);
+  }
+
+
   LIST = [
     { id: 'snake', name: '贪吃蛇', ico: '🐍', run: playSnake },
     { id: 'tetris', name: '方块', ico: '🟦', run: playTetris },
@@ -3061,6 +3504,123 @@
     { id: 'quotes', name: '语录', ico: '💬', tag: '氛围', run: playQuotes },
     { id: 'rain', name: '雨声屏', ico: '🌧️', tag: '氛围', run: playRain },
 
+    { id: 'bmi', name: 'BMI', ico: '体', tag: '工具', run: playBmi },
+    { id: 'rmbupper', name: '金额大写', ico: '元', tag: '工具', run: playRmbupper },
+    { id: 'urlcodec', name: 'URL编解码', ico: '链', tag: '工具', run: playUrlcodec },
+    { id: 'slugify', name: 'Slug', ico: 'SL', tag: '工具', run: playSlugify },
+    { id: 'randnum', name: '随机数', ico: '随', tag: '工具', run: playRandnum },
+    { id: 'randpick', name: '抽签', ico: '抽', tag: '工具', run: playRandpick },
+    { id: 'validate', name: '格式校验', ico: '验', tag: '工具', run: playValidate },
+    { id: 'daysbetween', name: '日期间隔', ico: '日', tag: '工具', run: playDaysbetween },
+    { id: 'tipcalc', name: '小费拆分', ico: '费', tag: '工具', run: playTipcalc },
+    { id: 'loan', name: '月供估算', ico: '贷', tag: '工具', run: playLoan },
+    { id: 'binhex', name: '进制转换', ico: '进', tag: '工具', run: playBinhex },
+    { id: 'htmlent', name: 'HTML实体', ico: '<>', tag: '工具', run: playHtmlent },
+    { id: 'linetools', name: '行处理', ico: '行', tag: '工具', run: playLinetools },
+    { id: 'difftext', name: '文本对比', ico: '差', tag: '工具', run: playDifftext },
+    { id: 'strength', name: '密码强度', ico: '强', tag: '工具', run: playStrength },
+    { id: 'uuidbatch', name: '批量UUID', ico: '批', tag: '工具', run: playUuidbatch },
+    { id: 'cronish', name: 'Cron说明', ico: 'CR', tag: '工具', run: playCronish },
+    { id: 'colorcontrast2', name: '对比度', ico: '比', tag: '工具', run: playColorcontrast2 },
+    { id: 'jwtlook', name: 'JWT查看', ico: 'JW', tag: '工具', run: playJwtlook },
+    { id: 'ascii', name: 'ASCII表', ico: 'AS', tag: '工具', run: playAscii },
+    { id: 'roman', name: '罗马数字', ico: '罗', tag: '工具', run: playRoman },
+    { id: 'prime', name: '质数判断', ico: '质', tag: '工具', run: playPrime },
+    { id: 'hashlite', name: '简易指纹', ico: '哈', tag: '工具', run: playHashlite },
+    { id: 'clipboard', name: '剪贴板', ico: '贴', tag: '工具', run: playClipboard },
+    { id: 'weekday', name: '星期查询', ico: '周', tag: '工具', run: playWeekday },
+    { id: 'progressbar', name: '进度条', ico: '度', tag: '工具', run: playProgressbar },
+    { id: 'invoice', name: '报价小条', ico: '票', tag: '工具', run: playInvoice },
+    { id: 'morsebeep', name: '摩斯播报', ico: '嘀', tag: '工具', run: playMorsebeep },
+    { id: 'wrap', name: '气泡膜', ico: '膜', tag: '玩具', run: playWrap },
+    { id: 'pendulum', name: '钟摆', ico: '摆', tag: '玩具', run: playPendulum },
+    { id: 'orbit2', name: '轨道', ico: '轨', tag: '玩具', run: playOrbit2 },
+    { id: 'fireworks', name: '烟花', ico: '焰', tag: '玩具', run: playFireworks },
+    { id: 'flipcard', name: '翻卡片', ico: '翻', tag: '玩具', run: playFlipcard },
+    { id: 'shake', name: '振动板', ico: '震', tag: '玩具', run: playShake },
+    { id: 'typewriter', name: '打字机', ico: '机', tag: '玩具', run: playTypewriter },
+    { id: 'mirror', name: '镜像文本', ico: '镜', tag: '玩具', run: playMirror },
+    { id: 'snow', name: '下雪', ico: '雪', tag: '氛围', run: playSnow },
+    { id: 'candle', name: '烛光', ico: '烛', tag: '氛围', run: playCandle },
+    { id: 'waves', name: '波浪', ico: '浪', tag: '氛围', run: playWaves },
+    { id: 'orbit', name: '星环', ico: '环', tag: '氛围', run: playOrbit },
+    { id: 'fireplace', name: '壁炉', ico: '火', tag: '氛围', run: playFireplace },
+    { id: 'aquarium', name: '小鱼缸', ico: '鱼', tag: '氛围', run: playAquarium },
+,
+    { id: 'nav-baidu', name: '百度', ico: '🔗', mark: '百', tag: '导航', href: 'https://www.baidu.com', run: function(){ openHref('https://www.baidu.com'); } },
+    { id: 'nav-google', name: 'Google', ico: '🔗', mark: 'G', tag: '导航', href: 'https://www.google.com', run: function(){ openHref('https://www.google.com'); } },
+    { id: 'nav-bing', name: 'Bing', ico: '🔗', mark: 'B', tag: '导航', href: 'https://www.bing.com', run: function(){ openHref('https://www.bing.com'); } },
+    { id: 'nav-bili', name: '哔哩哔哩', ico: '🔗', mark: 'B站', tag: '导航', href: 'https://www.bilibili.com', run: function(){ openHref('https://www.bilibili.com'); } },
+    { id: 'nav-zhihu', name: '知乎', ico: '🔗', mark: '知', tag: '导航', href: 'https://www.zhihu.com', run: function(){ openHref('https://www.zhihu.com'); } },
+    { id: 'nav-weibo', name: '微博', ico: '🔗', mark: '微', tag: '导航', href: 'https://weibo.com', run: function(){ openHref('https://weibo.com'); } },
+    { id: 'nav-douyin', name: '抖音', ico: '🔗', mark: '抖', tag: '导航', href: 'https://www.douyin.com', run: function(){ openHref('https://www.douyin.com'); } },
+    { id: 'nav-xhs', name: '小红书', ico: '🔗', mark: '红', tag: '导航', href: 'https://www.xiaohongshu.com', run: function(){ openHref('https://www.xiaohongshu.com'); } },
+    { id: 'nav-github', name: 'GitHub', ico: '🔗', mark: 'GH', tag: '导航', href: 'https://github.com', run: function(){ openHref('https://github.com'); } },
+    { id: 'nav-gitee', name: 'Gitee', ico: '🔗', mark: 'GT', tag: '导航', href: 'https://gitee.com', run: function(){ openHref('https://gitee.com'); } },
+    { id: 'nav-npm', name: 'npm', ico: '🔗', mark: 'npm', tag: '导航', href: 'https://www.npmjs.com', run: function(){ openHref('https://www.npmjs.com'); } },
+    { id: 'nav-mdn', name: 'MDN', ico: '🔗', mark: 'MDN', tag: '导航', href: 'https://developer.mozilla.org', run: function(){ openHref('https://developer.mozilla.org'); } },
+    { id: 'nav-so', name: 'Stack Overflow', ico: '🔗', mark: 'SO', tag: '导航', href: 'https://stackoverflow.com', run: function(){ openHref('https://stackoverflow.com'); } },
+    { id: 'nav-juejin', name: '掘金', ico: '🔗', mark: '掘', tag: '导航', href: 'https://juejin.cn', run: function(){ openHref('https://juejin.cn'); } },
+    { id: 'nav-csdn', name: 'CSDN', ico: '🔗', mark: 'CSDN', tag: '导航', href: 'https://www.csdn.net', run: function(){ openHref('https://www.csdn.net'); } },
+    { id: 'nav-runoob', name: '菜鸟教程', ico: '🔗', mark: '菜', tag: '导航', href: 'https://www.runoob.com', run: function(){ openHref('https://www.runoob.com'); } },
+    { id: 'nav-leetcode', name: 'LeetCode', ico: '🔗', mark: 'LC', tag: '导航', href: 'https://leetcode.cn', run: function(){ openHref('https://leetcode.cn'); } },
+    { id: 'nav-cf', name: 'Codeforces', ico: '🔗', mark: 'CF', tag: '导航', href: 'https://codeforces.com', run: function(){ openHref('https://codeforces.com'); } },
+    { id: 'nav-wiki', name: '维基百科', ico: '🔗', mark: '维', tag: '导航', href: 'https://zh.wikipedia.org', run: function(){ openHref('https://zh.wikipedia.org'); } },
+    { id: 'nav-translate', name: 'Google 翻译', ico: '🔗', mark: '译', tag: '导航', href: 'https://translate.google.com', run: function(){ openHref('https://translate.google.com'); } },
+    { id: 'nav-maps', name: '谷歌地图', ico: '🔗', mark: '图', tag: '导航', href: 'https://maps.google.com', run: function(){ openHref('https://maps.google.com'); } },
+    { id: 'nav-weather', name: '中国天气', ico: '🔗', mark: '天', tag: '导航', href: 'https://www.weather.com.cn', run: function(){ openHref('https://www.weather.com.cn'); } },
+    { id: 'nav-12306', name: '12306', ico: '🔗', mark: '票', tag: '导航', href: 'https://www.12306.cn', run: function(){ openHref('https://www.12306.cn'); } },
+    { id: 'nav-kuaidi', name: '快递100', ico: '🔗', mark: '递', tag: '导航', href: 'https://www.kuaidi100.com', run: function(){ openHref('https://www.kuaidi100.com'); } },
+    { id: 'nav-taobao', name: '淘宝', ico: '🔗', mark: '淘', tag: '导航', href: 'https://www.taobao.com', run: function(){ openHref('https://www.taobao.com'); } },
+    { id: 'nav-jd', name: '京东', ico: '🔗', mark: '京', tag: '导航', href: 'https://www.jd.com', run: function(){ openHref('https://www.jd.com'); } },
+    { id: 'nav-pdd', name: '拼多多', ico: '🔗', mark: '拼', tag: '导航', href: 'https://www.pinduoduo.com', run: function(){ openHref('https://www.pinduoduo.com'); } },
+    { id: 'nav-ymusic', name: '网易云音乐', ico: '🔗', mark: '云', tag: '导航', href: 'https://music.163.com', run: function(){ openHref('https://music.163.com'); } },
+    { id: 'nav-ytb', name: 'YouTube', ico: '🔗', mark: 'YT', tag: '导航', href: 'https://www.youtube.com', run: function(){ openHref('https://www.youtube.com'); } },
+    { id: 'nav-x', name: 'X / Twitter', ico: '🔗', mark: 'X', tag: '导航', href: 'https://x.com', run: function(){ openHref('https://x.com'); } },
+    { id: 'nav-reddit', name: 'Reddit', ico: '🔗', mark: 'R', tag: '导航', href: 'https://www.reddit.com', run: function(){ openHref('https://www.reddit.com'); } },
+    { id: 'nav-ph', name: 'Product Hunt', ico: '🔗', mark: 'PH', tag: '导航', href: 'https://www.producthunt.com', run: function(){ openHref('https://www.producthunt.com'); } },
+    { id: 'nav-chatgpt', name: 'ChatGPT', ico: '🔗', mark: 'GPT', tag: '导航', href: 'https://chatgpt.com', run: function(){ openHref('https://chatgpt.com'); } },
+    { id: 'nav-claude', name: 'Claude', ico: '🔗', mark: 'CL', tag: '导航', href: 'https://claude.ai', run: function(){ openHref('https://claude.ai'); } },
+    { id: 'nav-grok', name: 'Grok', ico: '🔗', mark: 'GK', tag: '导航', href: 'https://grok.com', run: function(){ openHref('https://grok.com'); } },
+    { id: 'nav-gemini', name: 'Gemini', ico: '🔗', mark: 'GM', tag: '导航', href: 'https://gemini.google.com', run: function(){ openHref('https://gemini.google.com'); } },
+    { id: 'nav-notion', name: 'Notion', ico: '🔗', mark: 'NO', tag: '导航', href: 'https://www.notion.so', run: function(){ openHref('https://www.notion.so'); } },
+    { id: 'nav-figma', name: 'Figma', ico: '🔗', mark: 'FG', tag: '导航', href: 'https://www.figma.com', run: function(){ openHref('https://www.figma.com'); } },
+    { id: 'nav-canva', name: 'Canva', ico: '🔗', mark: 'CV', tag: '导航', href: 'https://www.canva.com', run: function(){ openHref('https://www.canva.com'); } },
+    { id: 'nav-iconfont', name: 'iconfont', ico: '🔗', mark: '图', tag: '导航', href: 'https://www.iconfont.cn', run: function(){ openHref('https://www.iconfont.cn'); } },
+    { id: 'nav-unsplash', name: 'Unsplash', ico: '🔗', mark: '图', tag: '导航', href: 'https://unsplash.com', run: function(){ openHref('https://unsplash.com'); } },
+    { id: 'nav-pexels', name: 'Pexels', ico: '🔗', mark: '图', tag: '导航', href: 'https://www.pexels.com', run: function(){ openHref('https://www.pexels.com'); } },
+    { id: 'nav-coolors', name: 'Coolors', ico: '🔗', mark: '色', tag: '导航', href: 'https://coolors.co', run: function(){ openHref('https://coolors.co'); } },
+    { id: 'nav-regex101', name: 'Regex101', ico: '🔗', mark: 'RE', tag: '导航', href: 'https://regex101.com', run: function(){ openHref('https://regex101.com'); } },
+    { id: 'nav-jsoncn', name: 'JSON.cn', ico: '🔗', mark: 'JS', tag: '导航', href: 'https://www.json.cn', run: function(){ openHref('https://www.json.cn'); } },
+    { id: 'nav-caniuse', name: 'Can I use', ico: '🔗', mark: 'CI', tag: '导航', href: 'https://caniuse.com', run: function(){ openHref('https://caniuse.com'); } },
+    { id: 'nav-bundle', name: 'Bundlephobia', ico: '🔗', mark: 'BP', tag: '导航', href: 'https://bundlephobia.com', run: function(){ openHref('https://bundlephobia.com'); } },
+    { id: 'nav-archive', name: 'Internet Archive', ico: '🔗', mark: 'IA', tag: '导航', href: 'https://archive.org', run: function(){ openHref('https://archive.org'); } },
+    { id: 'nav-wayback', name: 'Wayback Machine', ico: '🔗', mark: 'WB', tag: '导航', href: 'https://web.archive.org', run: function(){ openHref('https://web.archive.org'); } },
+    { id: 'nav-speed', name: 'Fast.com', ico: '🔗', mark: '速', tag: '导航', href: 'https://fast.com', run: function(){ openHref('https://fast.com'); } },
+    { id: 'nav-ip', name: 'IP 查询', ico: '🔗', mark: 'IP', tag: '导航', href: 'https://www.ipip.net', run: function(){ openHref('https://www.ipip.net'); } },
+    { id: 'nav-timeis', name: 'time.is', ico: '🔗', mark: '时', tag: '导航', href: 'https://time.is', run: function(){ openHref('https://time.is'); } },
+    { id: 'nav-wolfram', name: 'WolframAlpha', ico: '🔗', mark: 'WA', tag: '导航', href: 'https://www.wolframalpha.com', run: function(){ openHref('https://www.wolframalpha.com'); } },
+    { id: 'nav-oeis', name: 'OEIS', ico: '🔗', mark: 'OE', tag: '导航', href: 'https://oeis.org', run: function(){ openHref('https://oeis.org'); } },
+    { id: 'nav-arxiv', name: 'arXiv', ico: '🔗', mark: 'ar', tag: '导航', href: 'https://arxiv.org', run: function(){ openHref('https://arxiv.org'); } },
+    { id: 'nav-v2ex', name: 'V2EX', ico: '🔗', mark: 'V2', tag: '导航', href: 'https://www.v2ex.com', run: function(){ openHref('https://www.v2ex.com'); } },
+    { id: 'nav-sspai', name: '少数派', ico: '🔗', mark: '少', tag: '导航', href: 'https://sspai.com', run: function(){ openHref('https://sspai.com'); } },
+    { id: 'nav-36kr', name: '36氪', ico: '🔗', mark: '氪', tag: '导航', href: 'https://36kr.com', run: function(){ openHref('https://36kr.com'); } },
+    { id: 'nav-hackernews', name: 'Hacker News', ico: '🔗', mark: 'HN', tag: '导航', href: 'https://news.ycombinator.com', run: function(){ openHref('https://news.ycombinator.com'); } },
+    { id: 'nav-product', name: '少数备忘', ico: '🔗', mark: '站', tag: '导航', href: 'https://han666.online', run: function(){ openHref('https://han666.online'); } },
+    { id: 'nav-dribbble', name: 'Dribbble', ico: '🔗', mark: 'DR', tag: '导航', href: 'https://dribbble.com', run: function(){ openHref('https://dribbble.com'); } },
+    { id: 'nav-behance', name: 'Behance', ico: '🔗', mark: 'BE', tag: '导航', href: 'https://www.behance.net', run: function(){ openHref('https://www.behance.net'); } },
+    { id: 'nav-codepen', name: 'CodePen', ico: '🔗', mark: 'CP', tag: '导航', href: 'https://codepen.io', run: function(){ openHref('https://codepen.io'); } },
+    { id: 'nav-jsfiddle', name: 'JSFiddle', ico: '🔗', mark: 'JF', tag: '导航', href: 'https://jsfiddle.net', run: function(){ openHref('https://jsfiddle.net'); } },
+    { id: 'nav-replit', name: 'Replit', ico: '🔗', mark: 'RP', tag: '导航', href: 'https://replit.com', run: function(){ openHref('https://replit.com'); } },
+    { id: 'nav-stackoverflow', name: 'StackOverflow', ico: '🔗', mark: 'SO', tag: '导航', href: 'https://stackoverflow.com', run: function(){ openHref('https://stackoverflow.com'); } },
+    { id: 'nav-gitlab', name: 'GitLab', ico: '🔗', mark: 'GL', tag: '导航', href: 'https://gitlab.com', run: function(){ openHref('https://gitlab.com'); } },
+    { id: 'nav-docker', name: 'Docker Hub', ico: '🔗', mark: 'DK', tag: '导航', href: 'https://hub.docker.com', run: function(){ openHref('https://hub.docker.com'); } },
+    { id: 'nav-kaggle', name: 'Kaggle', ico: '🔗', mark: 'KG', tag: '导航', href: 'https://www.kaggle.com', run: function(){ openHref('https://www.kaggle.com'); } },
+    { id: 'nav-huggingface', name: 'Hugging Face', ico: '🔗', mark: 'HF', tag: '导航', href: 'https://huggingface.co', run: function(){ openHref('https://huggingface.co'); } },
+    { id: 'nav-papers', name: 'Papers with Code', ico: '🔗', mark: 'PC', tag: '导航', href: 'https://paperswithcode.com', run: function(){ openHref('https://paperswithcode.com'); } },
+    { id: 'nav-zhihu-daily', name: '知乎日报', ico: '🔗', mark: '报', tag: '导航', href: 'https://daily.zhihu.com', run: function(){ openHref('https://daily.zhihu.com'); } }
+
+
 
   ];
 
@@ -3073,7 +3633,8 @@
   function filtered() {
     const q = filterQ.trim().toLowerCase();
     return LIST.filter(g => {
-      if (filterCat !== 'all' && g.cat !== filterCat) return false;
+      if (filterCat === 'play') { if (!isPlayish(g)) return false; }
+      else if (filterCat !== 'all' && g.cat !== filterCat) return false;
       if (!q) return true;
       const blob = (g.name + ' ' + g.id + ' ' + (g.tag || '') + ' ' + (g.cat || '')).toLowerCase();
       return blob.includes(q);
@@ -3081,22 +3642,46 @@
   }
   function renderFilters() {
     filtersEl.innerHTML = '';
-    CATS.forEach(c => {
-      const n = c.id === 'all' ? LIST.length : LIST.filter(g => g.cat === c.id).length;
+    const primary = CATS.filter(c => ['all','tools','links','toys','chill','play'].includes(c.id));
+    primary.forEach(c => {
+      const n = c.id === 'all' ? LIST.length
+        : c.id === 'play' ? LIST.filter(isPlayish).length
+        : LIST.filter(g => g.cat === c.id).length;
+      const on = filterCat === c.id || (c.id === 'play' && PLAY_CATS.has(filterCat));
       const b = el('button', {
-        type: 'button', className: filterCat === c.id ? 'on' : '',
-        text: c.label + ' ' + n, role: 'tab', 'aria-selected': filterCat === c.id ? 'true' : 'false',
+        type: 'button', className: on ? 'on' : '',
+        text: c.label + ' ' + n, role: 'tab', 'aria-selected': on ? 'true' : 'false',
         onClick: () => { filterCat = c.id; renderFilters(); renderCatalog(); },
       });
       filtersEl.appendChild(b);
     });
   }
+  function catLabel(cat) {
+    return (CATS.find(c => c.id === cat) || {}).label || cat;
+  }
+  function iconNode(g) {
+    return el('span', { className: 'ico-mark cat-' + (g.cat || 'tools'), text: markOf(g) });
+  }
   function gameButton(g) {
     const best = BEST(g.id);
-    const kind = g.cat === 'tools' ? 'is-tool' : g.cat === 'toys' ? 'is-toy' : g.cat === 'chill' ? 'is-chill' : '';
-    const sub = best ? ('best ' + best) : (g.tag || (g.cat === 'tools' ? '工具' : g.cat === 'toys' ? '玩具' : g.cat === 'chill' ? '氛围' : 'new'));
+    if (isToolish(g) || isLinkish(g)) {
+      const sub = isLinkish(g) ? (g.tag || '导航 · 外链') : (best ? ('成绩 ' + best) : (g.tag || '工具'));
+      const go = isLinkish(g) ? '前往' : '打开';
+      const b = el('button', { className: 'row-item' + (isLinkish(g) ? ' is-link' : '') + (best ? ' has-best' : ''), type: 'button', 'data-id': g.id }, [
+        iconNode(g),
+        el('span', { className: 'row-main' }, [
+          el('span', { className: 'name', text: g.name }),
+          el('span', { className: 'sub', text: sub }),
+        ]),
+        el('span', { className: 'row-go', text: go }),
+      ]);
+      b.addEventListener('click', () => launch(g));
+      return b;
+    }
+    const kind = g.cat === 'toys' ? 'is-toy' : g.cat === 'chill' ? 'is-chill' : 'is-play';
+    const sub = best ? ('最佳 ' + best) : (catLabel(g.cat) || g.tag || '娱乐');
     const b = el('button', { className: ('game ' + kind + (best ? ' has-best' : '')).trim(), type: 'button', 'data-id': g.id }, [
-      el('span', { className: 'ico', text: g.ico }),
+      iconNode(g),
       el('span', { className: 'name', text: g.name }),
       el('span', { className: 'sub', text: sub }),
     ]);
@@ -3110,33 +3695,43 @@
       catalogEl.appendChild(el('div', { className: 'empty', text: '没有匹配的条目，换个词或分类试试' }));
       return;
     }
-    if (filterCat !== 'all' || filterQ) {
-      const label = filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '');
+    const paintGroup = (title, desc, list, asList) => {
+      if (!list.length) return;
       const sec = el('div', { className: 'sec' }, [
         el('div', {}, [
-          el('strong', { text: label }),
-          filterCat !== 'all' && !filterQ ? el('span', { className: 'sec-desc', text: CAT_DESC[filterCat] || '' }) : '',
+          el('strong', { text: title }),
+          desc ? el('span', { className: 'sec-desc', text: desc }) : '',
         ].filter(Boolean)),
-        el('span', { text: items.length + ' / ' + LIST.length }),
+        el('span', { text: String(list.length) }),
       ]);
-      const grid = el('div', { className: 'games' });
-      items.forEach(g => grid.appendChild(gameButton(g)));
+      const wrap = el('div', { className: asList ? 'rows' : 'games' });
+      list.forEach(g => wrap.appendChild(gameButton(g)));
       catalogEl.appendChild(sec);
-      catalogEl.appendChild(grid);
+      catalogEl.appendChild(wrap);
+    };
+    if (filterCat !== 'all' || filterQ) {
+      const label = filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '');
+      const desc = (!filterQ && filterCat !== 'all') ? (CAT_DESC[filterCat] || '') : '';
+      const tools = items.filter(isToolish);
+      const rest = items.filter(g => !isToolish(g));
+      const linkItems = items.filter(isLinkish);
+      const toolItems = items.filter(isToolish);
+      const other = items.filter(g => !isToolish(g) && !isLinkish(g));
+      if (filterCat === 'tools') paintGroup(label, desc, items, true);
+      else if (filterCat === 'links') paintGroup(label, desc, items, true);
+      else if (toolItems.length || linkItems.length) {
+        if (toolItems.length) paintGroup('工具', CAT_DESC.tools, toolItems, true);
+        if (linkItems.length) paintGroup('导航', CAT_DESC.links, linkItems, true);
+        if (other.length) paintGroup(filterQ ? '其他结果' : label, desc, other, false);
+      } else paintGroup(label, desc, items, false);
       return;
     }
-    CATS.filter(c => c.id !== 'all').forEach(c => {
-      const group = LIST.filter(g => g.cat === c.id);
-      if (!group.length) return;
-      const block = el('div', { className: 'cat-block', id: 'cat-' + c.id });
-      block.appendChild(el('div', { className: 'sec' }, [
-        el('div', {}, [el('strong', { text: c.label }), el('span', { className: 'sec-desc', text: CAT_DESC[c.id] || '' })]),
-        el('span', { text: group.length + ' items' }),
-      ]));
-      const grid = el('div', { className: 'games' });
-      group.forEach(g => grid.appendChild(gameButton(g)));
-      block.appendChild(grid);
-      catalogEl.appendChild(block);
+    paintGroup('工具', CAT_DESC.tools, LIST.filter(isToolish), true);
+    paintGroup('导航', CAT_DESC.links, LIST.filter(isLinkish), true);
+    paintGroup('玩具', CAT_DESC.toys, LIST.filter(g => g.cat === 'toys'), false);
+    paintGroup('氛围', CAT_DESC.chill, LIST.filter(g => g.cat === 'chill'), false);
+    CATS.filter(c => PLAY_CATS.has(c.id)).forEach(c => {
+      paintGroup(c.label, CAT_DESC[c.id] || '', LIST.filter(g => g.cat === c.id), false);
     });
   }
 
@@ -3146,21 +3741,21 @@
     if (!host) return;
     host.innerHTML = '';
     const zones = [
-      { cat: 'tools', title: '效率工具', desc: '换算、便签、计时与文本处理', tip: '去工具' },
-      { cat: 'action', title: '小游戏', desc: '经典短局，适合摸鱼一分钟', tip: '去游戏' },
-      { cat: 'toys', title: '解压玩具', desc: '涂鸦、流沙、泡泡与转盘', tip: '去玩具' },
-      { cat: 'chill', title: '氛围', desc: '呼吸、白噪音、星空与语录', tip: '去氛围' },
+      { cat: 'tools', title: '工具', desc: '换算、便签、计时、文本', tip: '进入' },
+      { cat: 'links', title: '导航', desc: '常用网站外链跳转', tip: '进入' },
+      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、转盘', tip: '进入' },
+      { cat: 'chill', title: '氛围', desc: '呼吸、声景、星空', tip: '进入' },
+      { cat: 'play', title: '娱乐', desc: '短局游戏合集', tip: '进入' },
     ];
     zones.forEach(z => {
-      const n = LIST.filter(g => g.cat === z.cat || (z.cat === 'action' && ['action','puzzle','board','reflex','casual'].includes(g.cat))).length;
+      const n = z.cat === 'play' ? LIST.filter(isPlayish).length : LIST.filter(g => g.cat === z.cat).length;
       const b = el('button', { className: 'zone', type: 'button' }, [
         el('strong', { text: z.title }),
         el('span', { text: z.desc }),
         el('em', { text: z.tip + ' · ' + n }),
       ]);
       b.onclick = () => {
-        filterCat = z.cat === 'action' ? 'all' : z.cat;
-        if (z.cat === 'action') filterCat = 'action';
+        filterCat = z.cat;
         filterQ = '';
         searchEl.value = '';
         renderFilters(); renderCatalog();
@@ -3173,17 +3768,6 @@
     const host = document.getElementById('featGrid');
     if (!host) return;
     host.innerHTML = '';
-    FEATURED.map(byId).filter(Boolean).forEach(g => {
-      const b = el('button', { className: 'feat', type: 'button' }, [
-        el('div', { className: 'fi', text: g.ico }),
-        el('div', {}, [
-          el('b', { text: g.name }),
-          el('small', { text: (g.tag || CATS.find(c => c.id === g.cat)?.label || '') + ' · 点开即用' }),
-        ]),
-      ]);
-      b.onclick = () => launch(g);
-      host.appendChild(b);
-    });
   }
   function bindSiteNav() {
     document.querySelectorAll('[data-jump-cat]').forEach(btn => {
@@ -3203,19 +3787,21 @@
     renderFeatured();
     const rec = records();
     document.getElementById('statRecords').textContent = String(rec.length);
-    document.getElementById('statBest').textContent = dayMood();
-    document.getElementById('footerMeta').textContent = new Date().toLocaleDateString('zh-CN') + ' · 本机保存 · ' + LIST.length + ' games';
+    const moodEl = document.getElementById('statBest');
+    if (moodEl) moodEl.textContent = dayMood();
+    const line = document.getElementById('statLine');
+    if (line) line.textContent = LIST.length + ' 个应用 · 本机保存';
+    document.getElementById('footerMeta').textContent = new Date().toLocaleDateString('zh-CN') + ' · 静态站点 · ' + LIST.length + ' 个应用 · 本机保存';
+    const hallPanel = document.getElementById('hall');
     const hall = document.getElementById('hallList');
     hall.innerHTML = '';
     if (!rec.length) {
-      hall.appendChild(el('div', { className: 'hall-row is-empty' }, [
-        el('em', { text: '✨ 还没有分数记录，去玩一局游戏' }),
-        el('b', { text: '—' }),
-      ]));
+      if (hallPanel) hallPanel.hidden = true;
     } else {
+      if (hallPanel) hallPanel.hidden = false;
       rec.slice(0, 5).forEach((r, i) => {
         const row = el('button', { className: 'hall-row', type: 'button' }, [
-          el('em', { text: (i + 1) + '. ' + r.ico + ' ' + r.name }),
+          el('em', { text: (i + 1) + '. ' + r.name }),
           el('b', { text: String(r.best) }),
         ]);
         row.addEventListener('click', () => launch(r));
@@ -3231,20 +3817,21 @@
       recentList.innerHTML = '';
       recent.forEach(g => {
         const chip = el('button', { className: 'recent-chip', type: 'button' }, [
-          el('span', { className: 'ico', text: g.ico }),
+          iconNode(g),
           el('em', { text: g.name }),
         ]);
         chip.addEventListener('click', () => launch(g));
         recentList.appendChild(chip);
       });
     }
-    catalogEl.querySelectorAll('.game').forEach(btn => {
+    catalogEl.querySelectorAll('.game, .row-item').forEach(btn => {
       const id = btn.dataset.id;
       const sub = btn.querySelector('.sub');
       if (!sub || !id) return;
+      const g = LIST.find(x => x.id === id);
       const v = BEST(id);
       btn.classList.toggle('has-best', !!v);
-      sub.textContent = v ? ('best ' + v) : 'new';
+      sub.textContent = v ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v) : (g ? (catLabel(g.cat) || g.tag || '') : '');
     });
   }
 
