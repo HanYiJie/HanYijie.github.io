@@ -1001,7 +1001,6 @@
     ? (fn, ms) => requestIdleCallback(fn, { timeout: ms })
     : (fn) => setTimeout(fn, 0);
   scheduleIdle(bootExtras, 900);
-  scheduleIdle(initFX, 1200);
   function bootDeepLink() {
     const id = activeAppId();
     if (!id) return;
