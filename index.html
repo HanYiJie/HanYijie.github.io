@@ -22,16 +22,16 @@
 <meta name="twitter:title" content="han666.online">
 <meta name="twitter:description" content="本机网页工作台：工具 · 游戏 · 玩具 · 氛围">
 <title>han666.online — 本机网页工作台</title>
-<link rel="preload" href="css/app.css?v=10" as="style">
-<link rel="preload" href="js/app.js?v=10" as="script">
-<link rel="prefetch" href="js/games.js?v=10">
-<link rel="prefetch" href="js/tools.js?v=10">
-<link rel="stylesheet" href="css/app.css?v=10">
+<link rel="preload" href="css/app.css?v=14" as="style">
+<link rel="preload" href="js/app.js?v=14" as="script">
+<link rel="prefetch" href="js/games.js?v=14">
+<link rel="prefetch" href="js/tools.js?v=14">
+<link rel="stylesheet" href="css/app.css?v=14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
-<script src="js/app.js?v=10" defer></script>
+<script src="js/app.js?v=14" defer></script>
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
@@ -77,7 +77,7 @@
 
   <div class="page" id="pageRoot">
     <div class="top">
-      <span class="live"><i aria-hidden="true"></i> online</span>
+      <span class="live"><i aria-hidden="true"></i> 本机</span>
       <nav class="site-nav" aria-label="站点导航">
         <a href="#deskWrap">桌面</a>
         <a href="#gameSec">目录</a>
@@ -98,8 +98,7 @@
         <p>工具、玩具、氛围与短游戏。打开即用，不必登录，数据只留在这台设备。</p>
         <div class="hero-actions">
           <button type="button" id="scrollGames">打开目录</button>
-          <a class="ghost-link" href="#deskWrap">我的桌面</a>
-        </div>
+</div>
       </div>
     </header>
 
@@ -108,14 +107,13 @@
       <div class="desk-list" id="deskList"></div>
     </div>
 
-    <div class="toolbar" id="gameSec">
-      <div class="toolbar-top">
-        <h3 class="toolbar-title">目录 <span id="statLine">0 个应用</span></h3>
-        <span class="toolbar-hint" id="catalogHint">点分类或搜索</span>
+        <div class="toolbar" id="gameSec">
+      <div class="toolbar-row">
+        <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
+        <span class="toolbar-count" id="statLine" aria-live="polite">…</span>
       </div>
-      <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
       <div class="search-wrap">
-        <input class="search" id="search" type="search" placeholder="搜索应用、网站或游戏…" enterkeyhint="search" autocomplete="off">
+        <input class="search" id="search" type="search" placeholder="搜索应用、网站或游戏…" enterkeyhint="search" autocomplete="off" aria-label="搜索">
       </div>
     </div>
 

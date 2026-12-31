@@ -30,11 +30,6 @@
     filterCat = cat || 'all';
     try { localStorage.setItem('han666-cat', filterCat); } catch {}
     if (!opts || opts.clearQ !== false) { filterQ = ''; if (searchEl) searchEl.value = ''; }
-    const hint = document.getElementById('catalogHint');
-    if (hint) {
-      const lab = ({all:'全部',tools:'工具',langteng:'郎腾',links:'导航',toys:'玩具',chill:'氛围',play:'娱乐'})[filterCat] || filterCat;
-      hint.textContent = filterCat === 'all' ? '点分类或搜索' : ('当前 · ' + lab);
-    }
     renderFilters();
     renderCatalog();
     if (!opts || opts.scroll !== false) {
@@ -77,7 +72,7 @@
     links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
   };
   const CAT_DESC = {
-    tools: '换算、便签、专注套件与日常小工具',
+    tools: '换算、便签、专注套件与郎腾小工具',
     langteng: '外勤日志筛选等郎腾工具',
     links: '常用网站一键跳转（新标签打开）',
     toys: '动手玩一下，随手开随手关',
@@ -132,10 +127,13 @@
     }
   }
   function deskIds() {
-    const fav = favIds().filter((id) => LIST.some((g) => g.id === id));
-    return fav.length ? fav : FEATURED.filter((id) => LIST.some((g) => g.id === id));
+    // 有自定义收藏时允许为空；无自定义才回落默认推荐
+    if (!hasCustomFavs()) {
+      return FEATURED.filter((id) => LIST.some((g) => g.id === id));
+    }
+    return favIds().filter((id) => LIST.some((g) => g.id === id));
   }
-  const PAGE_HASHES = new Set(['zonesPanel', 'gameSec', 'brand', 'deskWrap', 'pageRoot', 'settings', 'arena', 'gate', 'catalog']);
+  const PAGE_HASHES = new Set(['gameSec', 'brand', 'deskWrap', 'pageRoot', 'settings', 'arena', 'gate', 'catalog']);
 
   function focusables(root) {
     if (!root) return [];
@@ -143,20 +141,21 @@
       .filter((n) => !n.hasAttribute('disabled') && n.getAttribute('aria-hidden') !== 'true');
   }
   function lockOverlay(root, focusSel) {
+    if (overlayFocus) {
+      overlayFocus.root.removeEventListener('keydown', overlayFocus.onKey);
+      overlayFocus = null;
+    }
     if (pageRoot) {
       pageRoot.setAttribute('inert', '');
       pageRoot.setAttribute('aria-hidden', 'true');
     }
     document.body.classList.add('lock-scroll');
     const prev = document.activeElement;
-    const nodes = focusables(root);
-    const prefer = focusSel ? root.querySelector(focusSel) : null;
-    const target = prefer || nodes[0];
-    if (target && typeof target.focus === 'function') {
-      requestAnimationFrame(() => target.focus());
-    }
+    const prefer = () => (focusSel ? root.querySelector(focusSel) : null);
     const onKey = (e) => {
-      if (e.key !== 'Tab' || !nodes.length) return;
+      if (e.key !== 'Tab') return;
+      const nodes = focusables(root);
+      if (!nodes.length) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -169,6 +168,11 @@
     };
     root.addEventListener('keydown', onKey);
     overlayFocus = { root, onKey, prev };
+    requestAnimationFrame(() => {
+      const nodes = focusables(root);
+      const target = prefer() || nodes[0];
+      if (target && typeof target.focus === 'function') target.focus();
+    });
   }
   function unlockOverlay() {
     if (overlayFocus) {
@@ -333,7 +337,7 @@
     gate.classList.add('on');
     gate.setAttribute('aria-hidden', 'false');
     document.body.classList.add('fx-quiet');
-    lockOverlay(gate, '#gateClose');
+    lockOverlay(gate, '.gate-btn');
   }
   function anyOverlayOn() {
     const s = document.getElementById('settings');
@@ -350,7 +354,9 @@
   });
   document.getElementById('gateClose').onclick = closeGate;
 
-  brand.addEventListener('click', () => {
+  brand.addEventListener('click', (e) => {
+    // 按钮/链接不计入隐藏入口，避免点「打开目录」误开控制台
+    if (e.target.closest('button, a, input, label')) return;
     brandClicks++;
     clearTimeout(brandTimer);
     brandTimer = setTimeout(() => { brandClicks = 0; }, 700);
@@ -507,10 +513,10 @@
       catSel.appendChild(o);
     });
     catSel.onchange = () => {
-      setFilterCat(catSel.value);
-      if (FX && FX.toast) FX.toast('默认分区已更新');
+      setFilterCat(catSel.value, { scroll: false });
+      if (FX && FX.toast) FX.toast('已记住分类');
     };
-    row('默认分区', catSel);
+    row('记住分类', catSel);
     const exportBtn = el('button', { className: 'gbtn sp', type: 'button', text: '导出备份' });
     exportBtn.onclick = exportLocalData;
     row('数据备份', exportBtn);
@@ -734,6 +740,7 @@
       // 「全部」不含导航外链，避免 70+ 链接淹没工具与游戏
       if (filterCat === 'all' && !q && isLinkish(g)) return false;
       if (filterCat === 'play') { if (!isPlayish(g)) return false; }
+      else if (filterCat === 'tools') { if (!isToolish(g)) return false; }
       else if (filterCat !== 'all' && g.cat !== filterCat) return false;
       if (!q) return true;
       const host = isLinkish(g) ? (' ' + linkHost(g)) : '';
@@ -749,6 +756,8 @@
       if (isPlayish(g)) counts.play++;
       if (!isLinkish(g)) counts.all++;
     }
+    // 工具 Tab 展示 tools+langteng；郎腾 Tab 仍用独立计数
+    counts.tools = (counts.tools || 0) + (counts.langteng || 0);
     return counts;
   }
   function renderFilters() {
@@ -765,7 +774,14 @@
       const b = el('button', {
         type: 'button', className: on ? 'on' : '',
         role: 'tab', 'aria-selected': on ? 'true' : 'false',
-        onClick: () => { setFilterCat(c.id, { scroll: 'catalog' }); },
+        onClick: () => {
+          if (filterCat === c.id && !filterQ) {
+            const catalog = document.getElementById('catalog');
+            if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          setFilterCat(c.id, { scroll: 'catalog' });
+        },
       }, [
         el('span', { className: 'tab-ico', text: icos[c.id] || '✦', 'aria-hidden': 'true' }),
         el('span', { text: c.label }),
@@ -839,10 +855,14 @@
     const ids = deskIds();
     const usingDefault = !hasCustomFavs();
     if (hint) hint.textContent = usingDefault ? '默认推荐 · 点星可换' : ('已收藏 ' + ids.length + ' / ' + FAV_MAX);
+    if (!ids.length) {
+      host.appendChild(el('div', { className: 'desk-empty', text: '点目录卡片上的 ★ 收藏到这里' }));
+      return;
+    }
     ids.forEach((id) => {
       const g = LIST.find((x) => x.id === id);
       if (!g) return;
-      const chip = el('button', { className: 'desk-chip', type: 'button' }, [
+      const chip = el('button', { className: 'desk-chip', type: 'button', title: g.name }, [
         iconNode(g),
         el('em', { text: g.name }),
       ]);
@@ -907,18 +927,18 @@
       paintGroup(label, desc, items);
       return;
     }
-    paintGroup('工具', CAT_DESC.tools, LIST.filter(g => g.cat === 'tools'));
+    // 郎腾并进工具组，避免「全部」里单独挤出 1 项分区
+    paintGroup('工具', CAT_DESC.tools, LIST.filter(g => g.cat === 'tools' || g.cat === 'langteng'));
     paintGroup('娱乐', CAT_DESC.play, LIST.filter(isPlayish));
     paintGroup('玩具', CAT_DESC.toys, LIST.filter(g => g.cat === 'toys'));
     paintGroup('氛围', CAT_DESC.chill, LIST.filter(g => g.cat === 'chill'));
-    paintGroup('郎腾', CAT_DESC.langteng, LIST.filter(g => g.cat === 'langteng'));
   }
 
   function refreshChrome() {
     const counts = catCounts();
     renderDesk();
     const line = document.getElementById('statLine');
-    if (line) line.textContent = counts.all + ' 个应用';
+    if (line) line.textContent = counts.all;
     const foot = document.getElementById('footerMeta');
     if (foot) {
       foot.textContent =
@@ -927,7 +947,9 @@
   }
 
   document.getElementById('scrollGames').onclick = () => {
-    setFilterCat(filterCat || 'all', { scroll: true, clearQ: true });
+    // 只滚动，不清搜索/分类
+    const toolbar = document.getElementById('gameSec');
+    if (toolbar) toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   searchEl.addEventListener('input', () => {
     filterQ = searchEl.value;
