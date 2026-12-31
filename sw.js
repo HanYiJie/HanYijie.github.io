@@ -1,5 +1,5 @@
 /* han666 offline shell — cache core assets only */
-const CACHE = 'han666-shell-v8';
+const CACHE = 'han666-shell-v9';
 const CORE = [
   './',
   './index.html',

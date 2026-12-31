@@ -27,7 +27,10 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
 html, body { min-height: 100%; }
 body {
   color: var(--ink);
@@ -771,6 +774,11 @@ button:disabled, .game[disabled] { cursor: not-allowed; }
   box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
   transition: background .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease), transform .16s var(--ease);
   -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.game:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 255, 0, .45), 0 12px 28px rgba(0, 0, 0, .14);
 }
 .game:hover {
   background: #fff;

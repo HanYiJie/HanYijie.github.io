@@ -6,7 +6,7 @@
 <meta name="description" content="han666.online — 本机网页工作台：精选工具、短游戏与氛围小应用。无需登录，数据留在你的设备。">
 <meta name="keywords" content="han666,小游戏,在线工具,解压,本机应用,网页工具箱">
 <meta name="author" content="han666">
-<meta name="theme-color" content="#dce8ff">
+<meta name="theme-color" content="#121a2e">
 <meta name="robots" content="index,follow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -22,16 +22,16 @@
 <meta name="twitter:title" content="han666.online">
 <meta name="twitter:description" content="本机网页工作台：工具 · 游戏 · 玩具 · 氛围">
 <title>han666.online — 本机网页工作台</title>
-<link rel="preload" href="css/app.css?v=8" as="style">
-<link rel="preload" href="js/app.js?v=8" as="script">
-<link rel="prefetch" href="js/games.js?v=8">
-<link rel="prefetch" href="js/tools.js?v=8">
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="preload" href="css/app.css?v=9" as="style">
+<link rel="preload" href="js/app.js?v=9" as="script">
+<link rel="prefetch" href="js/games.js?v=9">
+<link rel="prefetch" href="js/tools.js?v=9">
+<link rel="stylesheet" href="css/app.css?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
-<script src="js/app.js?v=8" defer></script>
+<script src="js/app.js?v=9" defer></script>
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
@@ -67,7 +67,7 @@
         if (boot.classList.contains('hide') || boot.classList.contains('gone')) return;
         if (document.getElementById('zones') && document.getElementById('zones').children.length) return;
         if (cap) {
-          cap.innerHTML = '载入较慢 · <a href="/" style="color:#b6f000">点此刷新</a>';
+          cap.innerHTML = '载入较慢 · <a href="/" style="color:#c8ff00">点此刷新</a>';
         }
       }, 8000);
     })();
@@ -112,11 +112,6 @@
     <div class="panel desk" id="deskWrap">
       <h3>我的桌面 <span id="deskHint">点星收藏，最多 8 个</span></h3>
       <div class="desk-list" id="deskList"></div>
-    </div>
-
-    <div id="featured" hidden aria-hidden="true"><div class="feat-grid" id="featGrid"></div></div>
-    <div id="stats" hidden aria-hidden="true">
-      <b id="statGames">0</b><b id="statRecords">0</b><span id="statBest">—</span>
     </div>
 
     <div class="toolbar" id="gameSec">

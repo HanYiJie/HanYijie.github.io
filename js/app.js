@@ -72,7 +72,7 @@
     toys: ['draw','sand','wheel','confetti','pixels'],
     langteng: ['rizhi-filter'],
     chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes'],
-    links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-product','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
+    links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
   };
   const CAT_DESC = {
     tools: '换算、便签、专注套件与日常小工具',
@@ -133,12 +133,13 @@
     const fav = favIds().filter((id) => LIST.some((g) => g.id === id));
     return fav.length ? fav : FEATURED.filter((id) => LIST.some((g) => g.id === id));
   }
+  const PAGE_HASHES = new Set(['zonesPanel', 'gameSec', 'brand', 'deskWrap', 'pageRoot', 'settings', 'arena', 'gate']);
   function activeAppId() {
     try {
       const q = new URLSearchParams(location.search).get('app');
       if (q) return q;
       const h = (location.hash || '').replace(/^#/, '');
-      if (h && h !== 'zonesPanel' && h !== 'gameSec' && h !== 'brand') return h;
+      if (h && !PAGE_HASHES.has(h)) return h;
     } catch {}
     return '';
   }
@@ -200,7 +201,7 @@
     'nav-unsplash':'📷', 'nav-pexels':'📸', 'nav-coolors':'🎨', 'nav-regex101':'🔍', 'nav-jsoncn':'{ }',
     'nav-caniuse':'✅', 'nav-bundle':'📉', 'nav-archive':'🏛️', 'nav-wayback':'⏪', 'nav-speed':'⚡',
     'nav-ip':'🛰️', 'nav-timeis':'🕒', 'nav-wolfram':'∫', 'nav-oeis':'∑', 'nav-arxiv':'📄',
-    'nav-v2ex':'💬', 'nav-sspai':'✍️', 'nav-36kr':'📰', 'nav-hackernews':'🟧', 'nav-product':'📌',
+    'nav-v2ex':'💬', 'nav-sspai':'✍️', 'nav-36kr':'📰', 'nav-hackernews':'🟧',
     'nav-dribbble':'🏀', 'nav-behance':'🎨', 'nav-codepen':'✒️', 'nav-jsfiddle':'🎻', 'nav-replit':'▶️',
     'nav-stackoverflow':'💬', 'nav-gitlab':'🦊', 'nav-docker':'🐳', 'nav-kaggle':'📊',
     'nav-huggingface':'🤗', 'nav-papers':'📑', 'nav-zhihu-daily':'📰',
@@ -433,7 +434,7 @@
     }));
     row('减少动效', mkToggle(motion, () => {
       localStorage.setItem('han666-motion', motion ? '1' : '0');
-      document.documentElement.classList.toggle('reduce-motion', !motion);
+      applyMotionPref();
       paintSettings();
       if (FX && FX.toast) FX.toast(!motion ? '已减少动效' : '动效恢复');
     }));
@@ -485,11 +486,14 @@
     if (gate.classList.contains('on')) { closeGate(); return; }
     if (settingsEl && settingsEl.classList.contains('on')) closeSettings();
   });
-  try {
-    if (localStorage.getItem('han666-motion') === '0') {
-      document.documentElement.classList.add('reduce-motion');
-    }
-  } catch {}
+  function applyMotionPref() {
+    try {
+      const off = localStorage.getItem('han666-motion') === '0';
+      document.documentElement.classList.toggle('reduce-motion', off);
+      if (typeof window.__hanBgSetPaused === 'function') window.__hanBgSetPaused(off);
+    } catch {}
+  }
+  applyMotionPref();
   function bootOnboard() {
     try {
       if (localStorage.getItem('han666-onboard') === '1') return;
@@ -500,17 +504,14 @@
       localStorage.setItem('han666-onboard', '1');
     } catch { return; }
     const tips = [
-      { msg: '欢迎 · 本机工作台，数据只留在这台设备', wait: 900 },
-      { msg: '点星收藏到「我的桌面」· 设置可导出备份', wait: 3200 },
+      { msg: '欢迎 · 本机工作台，数据只留在这台设备', wait: 600 },
+      { msg: '点星收藏到「我的桌面」· 设置可导出备份', wait: 2800 },
     ];
     tips.forEach(({ msg, wait }) => {
       setTimeout(() => {
         if (FX && FX.toast) FX.toast(msg);
       }, wait);
     });
-  }
-  if (localStorage.getItem('han666-motion') === '0') {
-    document.documentElement.classList.add('reduce-motion');
   }
 
   function el(tag, props = {}, kids = []) {
@@ -647,7 +648,6 @@
     { id: 'nav-sspai', name: '少数派', ico: '🔗', mark: '少', tag: '导航', href: 'https://sspai.com' },
     { id: 'nav-36kr', name: '36氪', ico: '🔗', mark: '氪', tag: '导航', href: 'https://36kr.com' },
     { id: 'nav-hackernews', name: 'Hacker News', ico: '🔗', mark: 'HN', tag: '导航', href: 'https://news.ycombinator.com' },
-    { id: 'nav-product', name: '少数备忘', ico: '🔗', mark: '站', tag: '导航', href: 'https://han666.online' },
     { id: 'nav-dribbble', name: 'Dribbble', ico: '🔗', mark: 'DR', tag: '导航', href: 'https://dribbble.com' },
     { id: 'nav-behance', name: 'Behance', ico: '🔗', mark: 'BE', tag: '导航', href: 'https://www.behance.net' },
     { id: 'nav-codepen', name: 'CodePen', ico: '🔗', mark: 'CP', tag: '导航', href: 'https://codepen.io' },
@@ -665,7 +665,6 @@
 
   LIST.forEach(g => { g.cat = catOf(g.id); });
   /* HanPro / HanRizhi: loaded idle via bootExtras() */
-  bindSiteNav();
 
   function filtered() {
     const q = filterQ.trim().toLowerCase();
@@ -740,20 +739,33 @@
       text: isFav(g.id) ? '★' : '☆',
     });
     star.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       toggleFav(g.id);
     });
-    const b = el('button', {
+    // div+role avoids invalid nested <button> (fav inside card)
+    const b = el('div', {
       className: ('game ' + kind + (isFav(g.id) ? ' is-fav' : '')).trim(),
-      type: 'button',
+      role: 'button',
+      tabindex: '0',
       'data-id': g.id,
+      'aria-label': g.name,
     }, [
       star,
       iconNode(g),
       el('span', { className: 'name', text: g.name }),
       el('span', { className: 'sub', text: sub }),
     ]);
-    b.addEventListener('click', () => launch(g));
+    const go = () => launch(g);
+    b.addEventListener('click', (e) => {
+      if (e.target.closest('.fav-btn')) return;
+      go();
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      go();
+    });
     return b;
   }
   function renderDesk() {
@@ -839,7 +851,6 @@
     paintGroup('郎腾', CAT_DESC.langteng, LIST.filter(g => g.cat === 'langteng'));
   }
 
-  function byId(id) { return LIST.find(g => g.id === id); }
   function renderZones() {
     const host = document.getElementById('zones');
     if (!host) return;
@@ -867,26 +878,10 @@
     });
     host.appendChild(frag);
   }
-  function renderFeatured() {
-    const host = document.getElementById('featGrid');
-    if (!host) return;
-    host.innerHTML = '';
-  }
-  function bindSiteNav() {
-    document.querySelectorAll('[data-jump-cat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setFilterCat(btn.getAttribute('data-jump-cat'));
-      });
-    });
-  }
-
   function refreshChrome() {
     const counts = catCounts();
-    const sg = document.getElementById('statGames');
-    if (sg) sg.textContent = String(counts.all);
     renderZones();
     renderDesk();
-    renderFeatured();
     const line = document.getElementById('statLine');
     if (line) line.textContent = counts.all + ' 个应用';
     const foot = document.getElementById('footerMeta');
@@ -897,8 +892,7 @@
   }
 
   document.getElementById('scrollGames').onclick = () => {
-    const el = document.getElementById('gameSec');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setFilterCat(filterCat === 'all' ? 'tools' : filterCat, { scroll: true, clearQ: true });
   };
   searchEl.addEventListener('input', () => {
     filterQ = searchEl.value;
@@ -908,16 +902,6 @@
   renderFilters();
   renderCatalog();
   try { refreshChrome(); } catch (err) { console.warn('refreshChrome', err); }
-
-  // Returning users: land near the catalog, not the essay
-  try {
-    if (localStorage.getItem('han666-cat')) {
-      requestAnimationFrame(() => {
-        const el = document.getElementById('gameSec');
-        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
-      });
-    }
-  } catch {}
 
   /* Boot dismisses only after catalog is painted */
   (function dismissBoot() {
@@ -1032,8 +1016,9 @@
     });
   }
   scheduleIdle(bootDeepLink, 500);
-  scheduleIdle(bootOnboard, 1400);
   scheduleIdle(bootAuroraParallax, 700);
+  scheduleIdle(initFX, 900);
+  scheduleIdle(bootOnboard, 1600);
   if ('serviceWorker' in navigator) {
     scheduleIdle(() => {
       navigator.serviceWorker.register('sw.js').catch((err) => console.warn('sw', err));
@@ -1043,39 +1028,49 @@
   function bootAuroraParallax() {
     const mesh = document.querySelector('.bg-aurora-mesh');
     const canvas = document.getElementById('bgCanvas');
-    let reduce = false;
-    try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
-    if (mesh && !reduce) {
-      let fine = true;
-      try { fine = matchMedia('(pointer: fine)').matches; } catch {}
-      if (fine) {
-        let mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
-        const tick = () => {
-          raf = 0;
-          mx += (tx - mx) * 0.08;
-          my += (ty - my) * 0.08;
-          mesh.style.setProperty('--bg-mx', mx.toFixed(1) + 'px');
-          mesh.style.setProperty('--bg-my', my.toFixed(1) + 'px');
-          if (Math.abs(tx - mx) > 0.15 || Math.abs(ty - my) > 0.15) {
-            raf = requestAnimationFrame(tick);
-          }
-        };
-        document.addEventListener('pointermove', (e) => {
-          if (e.pointerType && e.pointerType !== 'mouse') return;
-          tx = (e.clientX / innerWidth - 0.5) * 48;
-          ty = (e.clientY / innerHeight - 0.5) * 34;
-          if (!raf) raf = requestAnimationFrame(tick);
-        }, { passive: true });
-      }
+    let sysReduce = false;
+    try { sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+    let userReduce = false;
+    try { userReduce = localStorage.getItem('han666-motion') === '0'; } catch {}
+    let paused = sysReduce || userReduce;
+    let fine = true;
+    try { fine = matchMedia('(pointer: fine)').matches; } catch {}
+    const narrow = () => {
+      try { return matchMedia('(max-width: 640px)').matches; } catch { return false; }
+    };
+
+    if (mesh && fine) {
+      let mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+      const tick = () => {
+        raf = 0;
+        if (paused) return;
+        mx += (tx - mx) * 0.08;
+        my += (ty - my) * 0.08;
+        mesh.style.setProperty('--bg-mx', mx.toFixed(1) + 'px');
+        mesh.style.setProperty('--bg-my', my.toFixed(1) + 'px');
+        if (Math.abs(tx - mx) > 0.15 || Math.abs(ty - my) > 0.15) {
+          raf = requestAnimationFrame(tick);
+        }
+      };
+      document.addEventListener('pointermove', (e) => {
+        if (paused) return;
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        tx = (e.clientX / innerWidth - 0.5) * 48;
+        ty = (e.clientY / innerHeight - 0.5) * 34;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: true });
     }
-    if (!canvas || reduce) return;
+
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const colors = ['#c8ff00', '#60a5fa', '#2dd4bf', '#fbbf24', '#ffffff'];
     let dots = [];
-    let w = 0, h = 0, dpr = 1, running = true;
+    let w = 0, h = 0, dpr = 1, loopOn = false;
     const spawn = () => {
-      const n = Math.min(72, Math.floor((w * h) / 18000));
+      const dens = narrow() ? 32000 : 18000;
+      const cap = narrow() ? 28 : 64;
+      const n = Math.min(cap, Math.floor((w * h) / dens));
       dots = Array.from({ length: n }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -1098,7 +1093,7 @@
       spawn();
     };
     const frame = () => {
-      if (!running) return;
+      if (!loopOn) return;
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < dots.length; i++) {
         const p = dots[i];
@@ -1116,13 +1111,30 @@
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
     };
+    const setPaused = (off) => {
+      paused = !!off || sysReduce;
+      canvas.style.opacity = paused ? '0' : '';
+      if (paused) {
+        loopOn = false;
+        ctx.clearRect(0, 0, w, h);
+        return;
+      }
+      if (!loopOn && document.visibilityState !== 'hidden') {
+        loopOn = true;
+        requestAnimationFrame(frame);
+      }
+    };
+    window.__hanBgSetPaused = setPaused;
     resize();
     window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', () => {
-      running = document.visibilityState !== 'hidden';
-      if (running) requestAnimationFrame(frame);
+      if (document.visibilityState === 'hidden') {
+        loopOn = false;
+        return;
+      }
+      setPaused(paused);
     });
-    requestAnimationFrame(frame);
+    setPaused(paused);
   }
 
   function initFX() {
