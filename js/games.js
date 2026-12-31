@@ -9,7 +9,6 @@
       BEST,
       SETBEST,
       getFX,
-      refreshChrome,
       openHref,
       arenaBody,
     } = api;
@@ -140,25 +139,39 @@ function playSnake() {
   }
 
   function playPong() {
-    openArena('PONG · <b id="sc">0</b>', '拖动左板 · 7 分');
+    openArena('PONG · <b id="sc">0</b>', '拖动左板 · 先到 7 分');
     const canvas=el('canvas',{className:'board',width:'320',height:'400'}); arenaBody.appendChild(canvas);
-    const ctx=canvas.getContext('2d'); let py=160,ay=160,ball={x:160,y:200,vx:2.5,vy:1.6},you=0,ai=0,timer;
+    const ctx=canvas.getContext('2d'); let py=160,ay=160,ball={x:160,y:200,vx:2.5,vy:1.6},you=0,ai=0,alive=true,timer;
     const moveTo=cy=>{const r=canvas.getBoundingClientRect(); py=((cy-r.top)/r.height)*400-30; py=Math.max(0,Math.min(340,py));};
     canvas.addEventListener('pointermove',e=>moveTo(e.clientY)); canvas.addEventListener('pointerdown',e=>moveTo(e.clientY));
-    const reset=d=>{ball={x:160,y:200,vx:2.5*d,vy:(Math.random()*2-1)*2};};
-    timer=setInterval(()=>{
-      ball.x+=ball.vx; ball.y+=ball.vy; if(ball.y<6||ball.y>394)ball.vy*=-1;
-      ay+=Math.sign(ball.y-(ay+30))*2.1; ay=Math.max(0,Math.min(340,ay));
-      if(ball.x<18&&ball.y>py&&ball.y<py+60)ball.vx=Math.abs(ball.vx);
-      if(ball.x>302&&ball.y>ay&&ball.y<ay+60)ball.vx=-Math.abs(ball.vx);
-      if(ball.x<0){ai++;reset(1);} if(ball.x>320){you++;reset(-1); const n=document.getElementById('sc'); if(n)n.textContent=you;}
-      if(you>=7||ai>=7){clearInterval(timer);SETBEST('pong',you);}
+    const serve=d=>{ball={x:160,y:200,vx:2.5*d,vy:(Math.random()*2-1)*2};};
+    const paint=()=>{
       ctx.fillStyle='#0b0e18';ctx.fillRect(0,0,320,400);
       ctx.fillStyle='#7ad7ff';ctx.fillRect(8,py,8,60); ctx.fillStyle='#ff6b9d';ctx.fillRect(304,ay,8,60);
       ctx.fillStyle='#ffb454';ctx.beginPath();ctx.arc(ball.x,ball.y,5,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#8b93b5';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(you+' : '+ai,160,24);
-    },16);
-    bag.cleanup=()=>clearInterval(timer);
+    };
+    function restart(){
+      const old=arenaBody.querySelector('.game-over'); if(old)old.remove();
+      py=160; ay=160; you=0; ai=0; alive=true;
+      const n=document.getElementById('sc'); if(n)n.textContent='0';
+      serve(1); clearInterval(timer); timer=setInterval(tick,16); paint();
+    }
+    function tick(){
+      if(!alive)return;
+      ball.x+=ball.vx; ball.y+=ball.vy; if(ball.y<6||ball.y>394)ball.vy*=-1;
+      ay+=Math.sign(ball.y-(ay+30))*2.1; ay=Math.max(0,Math.min(340,ay));
+      if(ball.x<18&&ball.y>py&&ball.y<py+60)ball.vx=Math.abs(ball.vx);
+      if(ball.x>302&&ball.y>ay&&ball.y<ay+60)ball.vx=-Math.abs(ball.vx);
+      if(ball.x<0){ai++;serve(1);} if(ball.x>320){you++;serve(-1); const n=document.getElementById('sc'); if(n)n.textContent=you;}
+      if(you>=7||ai>=7){
+        alive=false; clearInterval(timer); SETBEST('pong',you); paint();
+        endBar(you>=7?'你赢了':'AI 赢了', you+' : '+ai, restart);
+        return;
+      }
+      paint();
+    }
+    bag.cleanup=()=>clearInterval(timer); restart();
   }
 
   function play2048() {
@@ -248,15 +261,26 @@ function playSnake() {
   }
 
   function playSimon() {
-    openArena('SIMON · <b id="sc">0</b>', '跟闪光');
+    openArena('SIMON · <b id="sc">0</b>', '跟闪光与音高');
     const set=msgBox(); const grid=el('div',{className:'grid-btns g2',style:'width:240px'}); arenaBody.appendChild(grid);
-    const colors=['#7ad7ff','#ffb454','#6dffa8','#ff6b9d']; let seq=[],expect=0,lock=true;
+    const colors=['#7ad7ff','#ffb454','#6dffa8','#ff6b9d'];
+    const tones=[523,659,784,988];
+    let seq=[],expect=0,lock=true;
+    const tone=(i)=>{ if(FX&&FX.beep) FX.beep(tones[i],0.12,'sine',0.05); };
     const btns=colors.map((col,i)=>{ const b=el('button',{className:'cell',type:'button',style:`background:${col}33;border-color:${col}`});
-      b.onclick=async()=>{ if(lock)return; flash(i); if(i!==seq[expect]){set('错了',true);lock=true;return;} expect++; if(expect>=seq.length){lock=true;set('下一关'); setTimeout(next,450);} };
+      b.onclick=async()=>{
+        if(lock)return; flash(i);
+        if(i!==seq[expect]){
+          lock=true; set('错了',true);
+          endBar('跟丢了','坚持到第 '+seq.length+' 步', ()=>{ const o=arenaBody.querySelector('.game-over'); if(o)o.remove(); seq=[]; next(); });
+          return;
+        }
+        expect++; if(expect>=seq.length){lock=true;set('下一关'); setTimeout(next,450);}
+      };
       grid.appendChild(b); return b; });
-    function flash(i){ btns[i].style.filter='brightness(2)'; setTimeout(()=>btns[i].style.filter='',280); }
+    function flash(i){ tone(i); btns[i].style.filter='brightness(2)'; setTimeout(()=>btns[i].style.filter='',280); }
     async function playSeq(){ lock=true; for(const i of seq){ await new Promise(r=>setTimeout(r,320)); flash(i); await new Promise(r=>setTimeout(r,320)); } expect=0; lock=false; set('你的回合'); }
-    function next(){ seq.push(Math.random()*4|0); document.getElementById('sc').textContent=String(seq.length); SETBEST('simon',seq.length); playSeq(); }
+    function next(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); seq.push(Math.random()*4|0); document.getElementById('sc').textContent=String(seq.length); SETBEST('simon',seq.length); playSeq(); }
     setTimeout(next,400);
   }
 
@@ -282,7 +306,7 @@ function playSnake() {
       if(state==='wait'){clearTimeout(timer);set('抢跑了',true);state='done';btn.textContent='再来一次';return;}
       if(state==='go'){
         const ms=Math.round(performance.now()-t0); set(ms+' ms');
-        const best=BEST('react'); if(!best||ms<best) SETBEST('react',ms); else refreshChrome();
+        const best=BEST('react'); if(!best||ms<best) SETBEST('react',ms);
         state='done'; btn.textContent='再来一次';
         endBar('反应 ' + ms + ' ms', best && ms>=best ? ('最佳仍是 '+best+' ms') : '新最快！', ()=>{ const o=arenaBody.querySelector('.game-over'); if(o)o.remove(); arm(); });
         return;
@@ -435,22 +459,28 @@ function playSnake() {
 
   function playLights() {
     openArena('关灯', '点一下翻转十字');
-    const set=msgBox(); const N=5; let board=Array(N*N).fill(0).map(()=>Math.random()>.5?1:0);
+    const set=msgBox(); const N=5; let board=Array(N*N).fill(0).map(()=>Math.random()>.5?1:0), done=false;
     const grid=el('div',{className:'grid-btns g5'}); arenaBody.appendChild(grid);
     function flip(i){ const x=i%N,y=i/N|0; [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy; if(nx>=0&&ny>=0&&nx<N&&ny<N) board[ny*N+nx]^=1;}); }
+    function restart(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); board=Array(N*N).fill(0).map(()=>Math.random()>.5?1:0); done=false; set('新开一局'); draw(); }
     function draw(){ grid.innerHTML=''; board.forEach((v,i)=>{ const b=el('button',{className:'cell'+(v?' on':''),type:'button',text:v?'●':'○'});
-      b.onclick=()=>{ flip(i); draw(); if(board.every(x=>!x)){ SETBEST('lights',BEST('lights')+1); set('全关了'); } }; grid.appendChild(b); }); }
+      b.onclick=()=>{ if(done)return; flip(i); draw(); if(board.every(x=>!x)){ done=true; SETBEST('lights',BEST('lights')+1); set('全关了'); endBar('全关了','再来一局？',restart); } }; grid.appendChild(b); }); }
     draw();
   }
 
   function playSlide() {
     openArena('华容道 · <b id="sc">0</b>', '点旁边空位的方块');
-    const set=msgBox(); let tiles=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0], moves=0;
-    for(let i=0;i<200;i++){ const z=tiles.indexOf(0),x=z%4,y=z/4|0; const opts=[]; if(x)opts.push(z-1); if(x<3)opts.push(z+1); if(y)opts.push(z-4); if(y<3)opts.push(z+4); const j=opts[Math.random()*opts.length|0]; [tiles[z],tiles[j]]=[tiles[j],tiles[z]]; }
+    const set=msgBox(); let tiles=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0], moves=0, done=false;
+    function shuffle(){
+      tiles=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+      for(let i=0;i<200;i++){ const z=tiles.indexOf(0),x=z%4,y=z/4|0; const opts=[]; if(x)opts.push(z-1); if(x<3)opts.push(z+1); if(y)opts.push(z-4); if(y<3)opts.push(z+4); const j=opts[Math.random()*opts.length|0]; [tiles[z],tiles[j]]=[tiles[j],tiles[z]]; }
+    }
+    shuffle();
     const grid=el('div',{className:'grid-btns g4'}); arenaBody.appendChild(grid);
+    function restart(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); shuffle(); moves=0; done=false; document.getElementById('sc').textContent='0'; set('新开一局'); draw(); }
     function draw(){ grid.innerHTML=''; tiles.forEach((v,i)=>{ const b=el('button',{className:'cell'+(v?'':' gone'),type:'button',text:v||''});
-      b.onclick=()=>{ const z=tiles.indexOf(0); const dx=Math.abs((i%4)-(z%4)), dy=Math.abs((i/4|0)-(z/4|0)); if(dx+dy!==1)return; [tiles[i],tiles[z]]=[tiles[z],tiles[i]]; moves++; document.getElementById('sc').textContent=moves; draw();
-        if(tiles.every((t,idx)=>idx===15?t===0:t===idx+1)){ const best=BEST('slide'); if(!best||moves<best) SETBEST('slide',moves); set('还原！'); } };
+      b.onclick=()=>{ if(done)return; const z=tiles.indexOf(0); const dx=Math.abs((i%4)-(z%4)), dy=Math.abs((i/4|0)-(z/4|0)); if(dx+dy!==1)return; [tiles[i],tiles[z]]=[tiles[z],tiles[i]]; moves++; document.getElementById('sc').textContent=moves; draw();
+        if(tiles.every((t,idx)=>idx===15?t===0:t===idx+1)){ done=true; const best=BEST('slide'); if(!best||moves<best) SETBEST('slide',moves); set('还原！'); endBar('还原成功','步数 '+moves,restart); } };
       grid.appendChild(b); }); }
     draw();
   }
@@ -522,15 +552,26 @@ function playSnake() {
   }
 
   function playPiano() {
-    openArena('钢琴 · <b id="sc">0</b>', '跟亮键 · 简易节奏');
+    openArena('钢琴 · <b id="sc">0</b>', '跟亮键 · 有音高');
     const set=msgBox(); const keys=el('div',{className:'grid-btns g4',style:'width:min(100%,320px)'}); arenaBody.appendChild(keys);
-    const notes=['C','D','E','F','G','A','B','C2']; let seq=[], expect=0, lock=true;
+    const notes=['C','D','E','F','G','A','B','C2'];
+    const freqs=[262,294,330,349,392,440,494,523];
+    let seq=[], expect=0, lock=true;
+    const tone=(i)=>{ if(FX&&FX.beep) FX.beep(freqs[i],0.14,'triangle',0.045); };
     const btns=notes.map((n,i)=>{ const b=el('button',{className:'cell',type:'button',text:n,style:'aspect-ratio:auto;min-height:56px'});
-      b.onclick=()=>{ if(lock)return; flash(i); if(i!==seq[expect]){set('错',true);lock=true;return;} expect++; if(expect>=seq.length){lock=true;set('下一句'); setTimeout(next,400);} };
+      b.onclick=()=>{
+        if(lock)return; flash(i);
+        if(i!==seq[expect]){
+          lock=true; set('错',true);
+          endBar('跟丢了','坚持到第 '+seq.length+' 句', ()=>{ const o=arenaBody.querySelector('.game-over'); if(o)o.remove(); seq=[]; next(); });
+          return;
+        }
+        expect++; if(expect>=seq.length){lock=true;set('下一句'); setTimeout(next,400);}
+      };
       keys.appendChild(b); return b; });
-    function flash(i){ btns[i].classList.add('on'); setTimeout(()=>btns[i].classList.remove('on'),220); }
+    function flash(i){ tone(i); btns[i].classList.add('on'); setTimeout(()=>btns[i].classList.remove('on'),220); }
     async function play(){ lock=true; for(const i of seq){ await new Promise(r=>setTimeout(r,280)); flash(i); await new Promise(r=>setTimeout(r,180)); } expect=0; lock=false; set('跟奏'); }
-    function next(){ seq.push(Math.random()*8|0); document.getElementById('sc').textContent=seq.length; SETBEST('piano',seq.length); play(); }
+    function next(){ const old=arenaBody.querySelector('.game-over'); if(old)old.remove(); seq.push(Math.random()*8|0); document.getElementById('sc').textContent=seq.length; SETBEST('piano',seq.length); play(); }
     setTimeout(next,350);
   }
 

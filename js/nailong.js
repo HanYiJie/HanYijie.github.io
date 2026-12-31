@@ -38,10 +38,9 @@
 @media (pointer: fine) {
   html.nailong-cur, html.nailong-cur body, html.nailong-cur .boot, html.nailong-cur .gate { cursor: ${c.def} !important; }
   html.nailong-cur a, html.nailong-cur button, html.nailong-cur [role="button"], html.nailong-cur .game,
-  html.nailong-cur .hall-row:not(.is-empty), html.nailong-cur .recent-chip, html.nailong-cur .fab, html.nailong-cur .icon-btn,
+  html.nailong-cur .desk-chip, html.nailong-cur .fab, html.nailong-cur .icon-btn,
   html.nailong-cur .filters button, html.nailong-cur label, html.nailong-cur summary, html.nailong-cur select,
   html.nailong-cur .gbtn, html.nailong-cur .gate-actions button { cursor: ${c.ptr} !important; }
-  html.nailong-cur .hall-row.is-empty { cursor: ${c.def} !important; }
   html.nailong-cur input[type="search"], html.nailong-cur input[type="text"], html.nailong-cur textarea,
   html.nailong-cur [contenteditable="true"] { cursor: ${c.text} !important; }
   html.nailong-cur .grabby { cursor: ${c.grab} !important; }

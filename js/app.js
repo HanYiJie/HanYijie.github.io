@@ -63,29 +63,29 @@
     { id: 'casual', label: '休闲' },
   ];
   const CAT_MAP = {
-    action: ['snake','tetris','flappy','breakout','pong','invader','runner'],
-    puzzle: ['2048','slide','match3','lights','memory','mines','maze','sudoku'],
-    board: ['c4','ttt','othello','bj','rps'],
-    reflex: ['simon','piano','whack','color','stroop','react','math'],
-    casual: ['hangman','wordle','type','guess'],
+    action: ['snake','tetris','flappy','breakout','pong'],
+    puzzle: ['2048','slide','lights','memory'],
+    board: ['c4','ttt'],
+    reflex: ['simon','piano','color','react'],
+    casual: ['hangman','wordle'],
     tools: ['calc','timer','passgen','colorpick','units','b64','jsonfmt','notes','todo','uuid','stamp','wordcount','markdown','regex','worldtime','morse','focus','focuskit','journal','bmi','rmbupper','urlcodec','randnum','daysbetween','binhex','linetools','difftext','colorcontrast2','jwtlook'],
-    toys: ['draw','sand','bubbles','wheel','confetti','pixels','spark','balls','ripple','matrix','pendulum','orbit2','fireworks'],
+    toys: ['draw','sand','wheel','confetti','pixels'],
     langteng: ['rizhi-filter'],
-    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes','rain','snow','waves','fireplace','aquarium'],
+    chill: ['breath','lantern','noise','palette','bigclock','starfield','quotes'],
     links: ['nav-baidu','nav-google','nav-bing','nav-bili','nav-zhihu','nav-weibo','nav-douyin','nav-xhs','nav-github','nav-gitee','nav-npm','nav-mdn','nav-so','nav-juejin','nav-csdn','nav-runoob','nav-leetcode','nav-cf','nav-wiki','nav-translate','nav-maps','nav-weather','nav-12306','nav-kuaidi','nav-taobao','nav-jd','nav-pdd','nav-ymusic','nav-ytb','nav-x','nav-reddit','nav-ph','nav-chatgpt','nav-claude','nav-grok','nav-gemini','nav-notion','nav-figma','nav-canva','nav-iconfont','nav-unsplash','nav-pexels','nav-coolors','nav-regex101','nav-jsoncn','nav-caniuse','nav-bundle','nav-archive','nav-wayback','nav-speed','nav-ip','nav-timeis','nav-wolfram','nav-oeis','nav-arxiv','nav-v2ex','nav-sspai','nav-36kr','nav-hackernews','nav-product','nav-dribbble','nav-behance','nav-codepen','nav-jsfiddle','nav-replit','nav-stackoverflow','nav-gitlab','nav-docker','nav-kaggle','nav-huggingface','nav-papers','nav-zhihu-daily'],
   };
   const CAT_DESC = {
     tools: '换算、便签、专注套件与日常小工具',
     langteng: '外勤日志筛选等郎腾工具',
     links: '常用网站一键跳转（新标签打开）',
-    toys: '动手玩一下，不记成绩也行',
+    toys: '动手玩一下，随手开随手关',
     chill: '呼吸、声景、星空一类慢页面',
-    play: '短局娱乐合集',
+    play: '精选短局，成绩在游戏里看',
     action: '节奏更快的短局',
     puzzle: '动脑、摆弄、慢慢推进',
     board: '短对局，适合轮流',
-    reflex: '手速与注意力',
-    casual: '文字与运气向的轻松局',
+    reflex: '手速与跟节奏',
+    casual: '猜词与五字母',
   };
   const PLAY_CATS = new Set(['action','puzzle','board','reflex','casual']);
   const FEATURED = ['notes','journal','focuskit','timer','todo'];
@@ -214,17 +214,9 @@
     if (raw && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw)) return raw;
     return '✦';
   }
-  function recentIds() {
-    try { return JSON.parse(localStorage.getItem('han666-recent') || '[]'); } catch { return []; }
-  }
-  function pushRecent(id) {
-    const next = [id, ...recentIds().filter(x => x !== id)].slice(0, 8);
-    localStorage.setItem('han666-recent', JSON.stringify(next));
-  }
   let launchBusy = false;
   function launch(g) {
     if (!g || launchBusy) return;
-    pushRecent(g.id);
     if (g.href) {
       openHref(g.href);
       refreshChrome();
@@ -264,7 +256,6 @@
       if (arena && arena.classList.contains('on')) pendingHS[k] = n;
       else if (FX) FX.highscore(k, n);
     }
-    refreshChrome();
     return n;
   };
   function flushHighscores() {
@@ -274,12 +265,6 @@
     // one toast for the latest PB in this session
     const [id, n] = entries[entries.length - 1];
     FX.highscore(id, n);
-  }
-
-  const moods = ['☕', '🎮', '✨', '🌙', '🚀', '🧃', '🎯', '🌀'];
-  function dayMood() {
-    const d = new Date();
-    return moods[(d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate()) % moods.length];
   }
 
   function tick() { clock.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false }); }
@@ -358,7 +343,7 @@
   }
   function collectLocalData() {
     const data = { version: 1, exportedAt: new Date().toISOString(), prefs: {}, records: {}, apps: {} };
-    const prefKeys = ['han666-cat', 'han666-sound', 'han666-fx', 'han666-recent', FAV_KEY, 'han666-motion', 'han666-onboard'];
+    const prefKeys = ['han666-cat', 'han666-sound', 'han666-fx', FAV_KEY, 'han666-motion', 'han666-onboard'];
     prefKeys.forEach((k) => {
       const v = localStorage.getItem(k);
       if (v != null) data.prefs[k] = v;
@@ -453,9 +438,9 @@
       if (FX && FX.toast) FX.toast(!motion ? '已减少动效' : '动效恢复');
     }));
     const catSel = el('select', { className: 'settings-select' });
-    [['all', '全部'], ['tools', '工具'], ['play', '娱乐'], ['toys', '玩具'], ['chill', '氛围'], ['links', '导航']].forEach(([v, lab]) => {
+    [['tools', '工具'], ['play', '娱乐'], ['toys', '玩具'], ['chill', '氛围'], ['links', '导航'], ['langteng', '郎腾'], ['all', '全部']].forEach(([v, lab]) => {
       const o = el('option', { value: v, text: lab });
-      if ((localStorage.getItem('han666-cat') || 'all') === v) o.selected = true;
+      if (filterCat === v) o.selected = true;
       catSel.appendChild(o);
     });
     catSel.onchange = () => {
@@ -515,9 +500,8 @@
       localStorage.setItem('han666-onboard', '1');
     } catch { return; }
     const tips = [
-      { msg: '欢迎 · 这是本机工作台，数据不上传', wait: 900 },
-      { msg: '点星收藏到「我的桌面」，或打开便签试试', wait: 3200 },
-      { msg: '设置里可导出备份，也可安装到主屏幕', wait: 5800 },
+      { msg: '欢迎 · 本机工作台，数据只留在这台设备', wait: 900 },
+      { msg: '点星收藏到「我的桌面」· 设置可导出备份', wait: 3200 },
     ];
     tips.forEach(({ msg, wait }) => {
       setTimeout(() => {
@@ -550,32 +534,18 @@
     { id: 'flappy', name: '飞鸟', ico: '🐦' },
     { id: 'breakout', name: '打砖块', ico: '🧱' },
     { id: 'pong', name: '乒乓', ico: '🏓' },
-    { id: 'invader', name: '入侵者', ico: '👾' },
-    { id: 'runner', name: '跑酷', ico: '🏃' },
     { id: '2048', name: '2048', ico: '🔢' },
     { id: 'slide', name: '华容道', ico: '🧩' },
-    { id: 'match3', name: '三消', ico: '🍬' },
     { id: 'lights', name: '关灯', ico: '💡' },
     { id: 'memory', name: '翻牌', ico: '🃏' },
-    { id: 'mines', name: '扫雷', ico: '💣' },
     { id: 'c4', name: '四子棋', ico: '🟡' },
     { id: 'ttt', name: '井字棋', ico: '❎' },
-    { id: 'othello', name: '黑白棋', ico: '⚫' },
-    { id: 'maze', name: '迷宫', ico: '🗺️' },
-    { id: 'sudoku', name: '数独', ico: '4️⃣' },
     { id: 'simon', name: '西蒙说', ico: '🎵' },
     { id: 'piano', name: '钢琴', ico: '🎹' },
-    { id: 'whack', name: '打地鼠', ico: '🐹' },
     { id: 'color', name: '找色差', ico: '🎨' },
-    { id: 'stroop', name: '色词', ico: '🧠' },
     { id: 'react', name: '反应力', ico: '⚡' },
-    { id: 'math', name: '速算', ico: '➗' },
-    { id: 'bj', name: 'Blackjack', ico: '🂡' },
-    { id: 'rps', name: '猜拳', ico: '✊' },
     { id: 'hangman', name: '猜词', ico: '🔤' },
     { id: 'wordle', name: '五字母', ico: '🟩' },
-    { id: 'type', name: '打字', ico: '⌨️' },
-    { id: 'guess', name: '猜数字', ico: '❔' },
     { id: 'calc', name: '计算器', ico: '🧮', tag: '工具' },
     { id: 'timer', name: '倒计时', ico: '⏱️', tag: '工具' },
     { id: 'passgen', name: '密码', ico: '🔐', tag: '工具' },
@@ -588,11 +558,9 @@
     { id: 'uuid', name: '随机ID', ico: '🪪', tag: '工具' },
     { id: 'draw', name: '涂鸦', ico: '✏️', tag: '玩具' },
     { id: 'sand', name: '流沙', ico: '⌛', tag: '玩具' },
-    { id: 'bubbles', name: '泡泡', ico: '🫧', tag: '玩具' },
     { id: 'wheel', name: '转盘', ico: '🎡', tag: '玩具' },
     { id: 'confetti', name: '彩带', ico: '🎉', tag: '玩具' },
     { id: 'pixels', name: '像素画', ico: '🟦', tag: '玩具' },
-    { id: 'spark', name: '火花', ico: '✨', tag: '玩具' },
     { id: 'breath', name: '呼吸', ico: '🌬️', tag: '氛围' },
     { id: 'lantern', name: '屏幕灯', ico: '🏮', tag: '氛围' },
     { id: 'noise', name: '白噪音', ico: '📻', tag: '氛围' },
@@ -607,12 +575,8 @@
     { id: 'focus', name: '专注钟', ico: '🍅', tag: '工具' },
     { id: 'focuskit', name: '专注套件', ico: '🧘', tag: '工具' },
     { id: 'journal', name: '今日笔记', ico: '📓', tag: '工具' },
-    { id: 'balls', name: '弹球池', ico: '⚪', tag: '玩具' },
-    { id: 'ripple', name: '水波', ico: '💧', tag: '玩具' },
-    { id: 'matrix', name: '字符雨', ico: '🟩', tag: '玩具' },
     { id: 'starfield', name: '星空', ico: '🌌', tag: '氛围' },
     { id: 'quotes', name: '语录', ico: '💬', tag: '氛围' },
-    { id: 'rain', name: '雨声屏', ico: '🌧️', tag: '氛围' },
 
     { id: 'bmi', name: 'BMI', ico: '体', tag: '工具' },
     { id: 'rmbupper', name: '金额大写', ico: '元', tag: '工具' },
@@ -624,13 +588,6 @@
     { id: 'difftext', name: '文本对比', ico: '差', tag: '工具' },
     { id: 'colorcontrast2', name: '对比度', ico: '比', tag: '工具' },
     { id: 'jwtlook', name: 'JWT查看', ico: 'JW', tag: '工具' },
-    { id: 'pendulum', name: '钟摆', ico: '摆', tag: '玩具' },
-    { id: 'orbit2', name: '轨道', ico: '轨', tag: '玩具' },
-    { id: 'fireworks', name: '烟花', ico: '焰', tag: '玩具' },
-    { id: 'snow', name: '下雪', ico: '雪', tag: '氛围' },
-    { id: 'waves', name: '波浪', ico: '浪', tag: '氛围' },
-    { id: 'fireplace', name: '壁炉', ico: '火', tag: '氛围' },
-    { id: 'aquarium', name: '小鱼缸', ico: '鱼', tag: '氛围' },
     { id: 'nav-baidu', name: '百度', ico: '🔗', mark: '百', tag: '导航', href: 'https://www.baidu.com' },
     { id: 'nav-google', name: 'Google', ico: '🔗', mark: 'G', tag: '导航', href: 'https://www.google.com' },
     { id: 'nav-bing', name: 'Bing', ico: '🔗', mark: 'B', tag: '导航', href: 'https://www.bing.com' },
@@ -710,25 +667,26 @@
   /* HanPro / HanRizhi: loaded idle via bootExtras() */
   bindSiteNav();
 
-  function records() {
-    return LIST.map(g => ({ ...g, best: BEST(g.id) })).filter(g => g.best > 0).sort((a,b) => b.best - a.best);
-  }
   function filtered() {
     const q = filterQ.trim().toLowerCase();
     return LIST.filter(g => {
+      // 「全部」不含导航外链，避免 70+ 链接淹没工具与游戏
+      if (filterCat === 'all' && !q && isLinkish(g)) return false;
       if (filterCat === 'play') { if (!isPlayish(g)) return false; }
       else if (filterCat !== 'all' && g.cat !== filterCat) return false;
       if (!q) return true;
-      const blob = (g.name + ' ' + g.id + ' ' + (g.tag || '') + ' ' + (g.cat || '')).toLowerCase();
+      const host = isLinkish(g) ? (' ' + linkHost(g)) : '';
+      const blob = (g.name + ' ' + g.id + ' ' + (g.tag || '') + ' ' + (g.cat || '') + host).toLowerCase();
       return blob.includes(q);
     });
   }
   function catCounts() {
-    const counts = { all: LIST.length, play: 0 };
+    const counts = { all: 0, play: 0 };
     for (let i = 0; i < LIST.length; i++) {
       const g = LIST[i];
       counts[g.cat] = (counts[g.cat] || 0) + 1;
       if (isPlayish(g)) counts.play++;
+      if (!isLinkish(g)) counts.all++;
     }
     return counts;
   }
@@ -736,7 +694,8 @@
     filtersEl.innerHTML = '';
     const counts = catCounts();
     const icos = { all:'✦', tools:'🧰', langteng:'📦', links:'🧭', toys:'✨', chill:'🌙', play:'🎮' };
-    const primary = CATS.filter(c => ['all','tools','langteng','links','toys','chill','play'].includes(c.id));
+    const primaryIds = ['all', 'tools', 'play', 'toys', 'chill', 'links', 'langteng'];
+    const primary = primaryIds.map(id => CATS.find(c => c.id === id)).filter(Boolean);
     const frag = document.createDocumentFragment();
     primary.forEach(c => {
       const n = counts[c.id] || 0;
@@ -765,7 +724,6 @@
     });
   }
   function gameButton(g) {
-    const best = BEST(g.id);
     const kind = isLinkish(g) ? 'is-link'
       : isToolish(g) ? 'is-tool'
       : g.cat === 'toys' ? 'is-toy'
@@ -773,9 +731,7 @@
       : 'is-play';
     const sub = isLinkish(g)
       ? linkHost(g)
-      : best
-        ? ((isToolish(g) ? '成绩 ' : '最佳 ') + best)
-        : (g.tag || catLabel(g.cat) || '应用');
+      : (g.tag || catLabel(g.cat) || '应用');
     const star = el('button', {
       className: 'fav-btn' + (isFav(g.id) ? ' on' : ''),
       type: 'button',
@@ -788,7 +744,7 @@
       toggleFav(g.id);
     });
     const b = el('button', {
-      className: ('game ' + kind + (best ? ' has-best' : '') + (isFav(g.id) ? ' is-fav' : '')).trim(),
+      className: ('game ' + kind + (isFav(g.id) ? ' is-fav' : '')).trim(),
       type: 'button',
       'data-id': g.id,
     }, [
@@ -854,25 +810,33 @@
     if (filterCat !== 'all' || filterQ) {
       const label = filterQ ? ('搜索「' + filterQ.trim() + '」') : (CATS.find(c => c.id === filterCat)?.label || '');
       const desc = (!filterQ && filterCat !== 'all') ? (CAT_DESC[filterCat] || '') : '';
-      const linkItems = items.filter(isLinkish);
-      const toolItems = items.filter(isToolish);
-      const other = items.filter(g => !isToolish(g) && !isLinkish(g));
-      if (filterCat === 'tools' || filterCat === 'langteng' || filterCat === 'links') {
-        paintGroup(label, desc, items);
-      } else if (toolItems.length || linkItems.length) {
+      if (filterQ) {
+        const linkItems = items.filter(isLinkish);
+        const toolItems = items.filter(g => g.cat === 'tools' || g.cat === 'langteng');
+        const playItems = items.filter(isPlayish);
+        const toyItems = items.filter(g => g.cat === 'toys');
+        const chillItems = items.filter(g => g.cat === 'chill');
         if (toolItems.length) paintGroup('工具', CAT_DESC.tools, toolItems);
+        if (playItems.length) paintGroup('娱乐', CAT_DESC.play, playItems);
+        if (toyItems.length) paintGroup('玩具', CAT_DESC.toys, toyItems);
+        if (chillItems.length) paintGroup('氛围', CAT_DESC.chill, chillItems);
         if (linkItems.length) paintGroup('导航', CAT_DESC.links, linkItems);
-        if (other.length) paintGroup(filterQ ? '其他结果' : label, desc, other);
-      } else paintGroup(label, desc, items);
+        return;
+      }
+      if (filterCat === 'play') {
+        CATS.filter(c => PLAY_CATS.has(c.id)).forEach(c => {
+          paintGroup(c.label, CAT_DESC[c.id] || '', items.filter(g => g.cat === c.id));
+        });
+        return;
+      }
+      paintGroup(label, desc, items);
       return;
     }
-    paintGroup('工具', CAT_DESC.tools, LIST.filter(isToolish));
-    paintGroup('导航', CAT_DESC.links, LIST.filter(isLinkish));
+    paintGroup('工具', CAT_DESC.tools, LIST.filter(g => g.cat === 'tools'));
+    paintGroup('娱乐', CAT_DESC.play, LIST.filter(isPlayish));
     paintGroup('玩具', CAT_DESC.toys, LIST.filter(g => g.cat === 'toys'));
     paintGroup('氛围', CAT_DESC.chill, LIST.filter(g => g.cat === 'chill'));
-    CATS.filter(c => PLAY_CATS.has(c.id)).forEach(c => {
-      paintGroup(c.label, CAT_DESC[c.id] || '', LIST.filter(g => g.cat === c.id));
-    });
+    paintGroup('郎腾', CAT_DESC.langteng, LIST.filter(g => g.cat === 'langteng'));
   }
 
   function byId(id) { return LIST.find(g => g.id === id); }
@@ -881,12 +845,12 @@
     if (!host) return;
     host.innerHTML = '';
     const zones = [
-      { cat: 'tools', title: '工具', desc: '换算、便签、计时', tip: '进入', ico: '🧰' },
-      { cat: 'langteng', title: '郎腾', desc: '外勤日志筛选', tip: '进入', ico: '📦' },
-      { cat: 'links', title: '导航', desc: '常用网站跳转', tip: '进入', ico: '🧭' },
-      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、转盘', tip: '进入', ico: '✨' },
-      { cat: 'chill', title: '氛围', desc: '呼吸、声景、星空', tip: '进入', ico: '🌙' },
-      { cat: 'play', title: '娱乐', desc: '短局游戏合集', tip: '进入', ico: '🎮' },
+      { cat: 'tools', title: '工具', desc: '换算、便签、专注', ico: '🧰' },
+      { cat: 'play', title: '娱乐', desc: '精选短局', ico: '🎮' },
+      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、彩带', ico: '✨' },
+      { cat: 'chill', title: '氛围', desc: '呼吸、白噪音、星空', ico: '🌙' },
+      { cat: 'links', title: '导航', desc: '常用网站跳转', ico: '🧭' },
+      { cat: 'langteng', title: '郎腾', desc: '外勤日志筛选', ico: '📦' },
     ];
     const counts = catCounts();
     const frag = document.createDocumentFragment();
@@ -917,68 +881,24 @@
   }
 
   function refreshChrome() {
-    document.getElementById('statGames').textContent = String(LIST.length);
+    const counts = catCounts();
+    const sg = document.getElementById('statGames');
+    if (sg) sg.textContent = String(counts.all);
     renderZones();
     renderDesk();
     renderFeatured();
-    const rec = records();
-    document.getElementById('statRecords').textContent = String(rec.length);
-    const moodEl = document.getElementById('statBest');
-    if (moodEl) moodEl.textContent = dayMood();
     const line = document.getElementById('statLine');
-    if (line) line.textContent = LIST.length + ' 个应用 · 本机保存';
-    document.getElementById('footerMeta').textContent = new Date().toLocaleDateString('zh-CN') + ' · 静态站点 · ' + LIST.length + ' 个应用 · 本机保存';
-    const hallPanel = document.getElementById('hall');
-    const hall = document.getElementById('hallList');
-    if (hall) hall.innerHTML = '';
-    if (!rec.length) {
-      if (hallPanel) hallPanel.hidden = true;
-    } else {
-      if (hallPanel) hallPanel.hidden = false;
-      rec.slice(0, 5).forEach((r, i) => {
-        const row = el('button', { className: 'hall-row', type: 'button' }, [
-          el('em', { text: (i + 1) + '. ' + r.name }),
-          el('b', { text: String(r.best) }),
-        ]);
-        row.addEventListener('click', () => launch(r));
-        hall.appendChild(row);
-      });
+    if (line) line.textContent = counts.all + ' 个应用';
+    const foot = document.getElementById('footerMeta');
+    if (foot) {
+      foot.textContent =
+        new Date().toLocaleDateString('zh-CN') + ' · 静态站点 · ' + counts.all + ' 应用 / ' + (counts.links || 0) + ' 导航';
     }
-    const recentWrap = document.getElementById('recentWrap');
-    const recentList = document.getElementById('recentList');
-    const recent = recentIds().map(id => LIST.find(g => g.id === id)).filter(Boolean).slice(0, 4);
-    if (recentWrap && !recent.length) recentWrap.hidden = true;
-    else if (recentWrap && recentList) {
-      recentWrap.hidden = false;
-      recentList.innerHTML = '';
-      recent.forEach(g => {
-        const chip = el('button', { className: 'recent-chip', type: 'button' }, [
-          iconNode(g),
-          el('em', { text: g.name }),
-        ]);
-        chip.addEventListener('click', () => launch(g));
-        recentList.appendChild(chip);
-      });
-    }
-    catalogEl.querySelectorAll('.game').forEach(btn => {
-      const id = btn.dataset.id;
-      const sub = btn.querySelector('.sub');
-      if (!sub || !id) return;
-      const g = LIST.find(x => x.id === id);
-      const v = BEST(id);
-      btn.classList.toggle('has-best', !!v);
-      sub.textContent = v
-        ? ((isToolish(g) ? '成绩 ' : '最佳 ') + v)
-        : (g ? (isLinkish(g) ? linkHost(g) : (catLabel(g.cat) || g.tag || '')) : '');
-    });
   }
 
   document.getElementById('scrollGames').onclick = () => {
-    if (filterCat === 'all') setFilterCat('tools');
-    else {
-      const el = document.getElementById('gameSec');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const el = document.getElementById('gameSec');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   searchEl.addEventListener('input', () => {
     filterQ = searchEl.value;
@@ -1129,15 +1049,8 @@
     let fxOn = localStorage.getItem('han666-fx') !== '0' && !reduce;
     let audioCtx = null;
     let sparkBudget = 0;
-    let lastLaugh = 0;
     const NAI = ['#FFE14A', '#FFD12E', '#FFF7C2', '#FF7B9A', '#5BB85A', '#FFB020', '#fff'];
     const CLICK = ['#b6f000', '#9ad400', '#7dd3fc', '#3d6ef5', '#5eead4', '#e8ff6a'];
-    // lazy file audio — keep app.js lean; only .game cards trigger laugh
-    const assetBase = (location.href.replace(/[#?].*$/, '').replace(/[^/]+$/, '') || './') + 'nailong-cur/';
-    const laughUrls = [assetBase + 'laugh-short.mp3', assetBase + 'laugh-full.mp3'];
-    let laughBufShort = null;
-    let laughBuf = null;
-    let laughLoading = null;
     const finePointer = matchMedia('(pointer: fine)').matches;
     let cursorEl = null;
     let curX = innerWidth / 2, curY = innerHeight / 2;
@@ -1149,26 +1062,6 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
-    function decodeUrl(url) {
-      return fetch(url).then(r => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.arrayBuffer();
-      }).then(buf => ac().decodeAudioData(buf));
-    }
-    function loadLaugh() {
-      if ((laughBufShort || laughBuf) && !laughLoading) return Promise.resolve(laughBufShort || laughBuf);
-      if (laughLoading) return laughLoading;
-      laughLoading = Promise.allSettled([
-        decodeUrl(laughUrls[0]),
-        decodeUrl(laughUrls[1])
-      ]).then(results => {
-        if (results[0].status === 'fulfilled') laughBufShort = results[0].value;
-        if (results[1].status === 'fulfilled') laughBuf = results[1].value;
-        return laughBufShort || laughBuf;
-      }).catch(() => null).finally(() => { laughLoading = null; });
-      return laughLoading;
-    }
-    /* no eager decode — first click loads audio */
 
     function beep(freq = 520, dur = 0.04, type = 'sine', gain = 0.03) {
       if (!soundOn) return;
@@ -1181,58 +1074,6 @@
         g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
         o.connect(g); g.connect(ctx.destination);
         o.start(); o.stop(ctx.currentTime + dur);
-      } catch {}
-    }
-    /* 奶龙大笑（已剪短）：short≈0.45s 点击用，full≈0.85s 开音效/新纪录 */
-    function laugh(rate = 1, gain = 0.55, long = false) {
-      if (!soundOn) return;
-      const now = performance.now();
-      if (now - lastLaugh < 160) return;
-      lastLaugh = now;
-      try {
-        const ctx = ac();
-        const playBuf = (buf) => {
-          const src = ctx.createBufferSource();
-          const g = ctx.createGain();
-          src.buffer = buf;
-          src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
-          g.gain.value = gain;
-          // soft tail fade so it doesn't feel abrupt
-          const dur = buf.duration / src.playbackRate.value;
-          g.gain.setValueAtTime(gain, ctx.currentTime);
-          g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + Math.max(0.05, dur - 0.02));
-          src.connect(g); g.connect(ctx.destination);
-          src.start();
-        };
-        const buf = long ? (laughBuf || laughBufShort) : (laughBufShort || laughBuf);
-        if (buf) playBuf(buf);
-        else {
-          synthLaugh(rate, gain);
-          loadLaugh()?.then(() => {
-            const b = long ? (laughBuf || laughBufShort) : (laughBufShort || laughBuf);
-            if (b) playBuf(b);
-          });
-        }
-      } catch { synthLaugh(rate, gain); }
-    }
-    function synthLaugh(rate = 1, gain = 0.4) {
-      if (!soundOn) return;
-      try {
-        const ctx = ac();
-        const notes = [620, 540, 700, 580, 640, 520, 760, 600];
-        notes.forEach((f, i) => {
-          const t0 = ctx.currentTime + i * 0.07 / rate;
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f * rate, t0);
-          o.frequency.exponentialRampToValueAtTime(f * 0.85 * rate, t0 + 0.08);
-          g.gain.setValueAtTime(0.0001, t0);
-          g.gain.exponentialRampToValueAtTime(gain * 0.35, t0 + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t0); o.stop(t0 + 0.1);
-        });
       } catch {}
     }
     function toast(text) {
@@ -1303,7 +1144,7 @@
     }
     function highscore(id, n) {
       const g = LIST.find(x => x.id === id);
-      toast((g ? g.ico + ' ' + g.name : id) + ' · 新纪录 ' + n);
+      toast((g ? iconGlyph(g) + ' ' + g.name : id) + ' · 新纪录 ' + n);
       confetti();
     }
     function syncToggles() {
@@ -1312,12 +1153,9 @@
     }
     function click(e) {
       if (document.body.classList.contains('fx-quiet')) return;
-      const card = e.target.closest?.('.game');
-      const interactive = !!e.target.closest?.('button,.game,.hall-row,.recent-chip,.filters button,.icon-btn,.zone');
+      const interactive = !!e.target.closest?.('button,.game,.desk-chip,.filters button,.icon-btn,.zone');
       ripple(e.clientX, e.clientY, interactive);
       burst(e.clientX, e.clientY, interactive ? 12 : 7);
-      // 只有点游戏卡片才播奶龙大笑
-      if (card) laugh(1, 0.58, true);
     }
 
     function glowVisible() {
@@ -1352,7 +1190,7 @@
     }
     function onPointerOver(e) {
       if (!cursorEl) return;
-      const hot = !!e.target.closest?.('button,.game,.hall-row,.recent-chip,.filters button,.icon-btn,.zone,a');
+      const hot = !!e.target.closest?.('button,.game,.desk-chip,.filters button,.icon-btn,.zone,a');
       cursorEl.classList.toggle('hot', hot);
     }
 
@@ -1366,7 +1204,8 @@
       soundOn = !soundOn;
       localStorage.setItem('han666-sound', soundOn ? '1' : '0');
       syncToggles();
-      toast(soundOn ? '奶龙大笑 · 开' : '音效关');
+      toast(soundOn ? '音效开' : '音效关');
+      if (soundOn) beep(660, 0.06, 'sine', 0.04);
     };
     document.getElementById('btnFx').onclick = () => {
       fxOn = !fxOn;
@@ -1382,7 +1221,13 @@
     /* skip ready toast — less noise on every visit */
 
     syncToggles();
-    return { toast, confetti, highscore, burst, beep, laugh };
+    function pop(x, y) {
+      const cx = typeof x === 'number' ? x : innerWidth / 2;
+      const cy = typeof y === 'number' ? y : innerHeight / 2;
+      beep(880, 0.04, 'triangle', 0.035);
+      burst(cx, cy, 8);
+    }
+    return { toast, confetti, highscore, burst, beep, pop };
   })();
   } catch (err) {
     console.warn('FX init failed', err);
