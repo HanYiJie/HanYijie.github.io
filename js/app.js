@@ -892,7 +892,7 @@
     const foot = document.getElementById('footerMeta');
     if (foot) {
       foot.textContent =
-        new Date().toLocaleDateString('zh-CN') + ' · 静态站点 · ' + counts.all + ' 应用 / ' + (counts.links || 0) + ' 导航';
+        new Date().toLocaleDateString('zh-CN') + ' · ' + counts.all + ' 应用 · ' + (counts.links || 0) + ' 导航';
     }
   }
 
