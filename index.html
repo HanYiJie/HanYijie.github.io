@@ -22,16 +22,16 @@
 <meta name="twitter:title" content="han666.online">
 <meta name="twitter:description" content="本机网页工作台：工具 · 游戏 · 玩具 · 氛围">
 <title>han666.online — 本机网页工作台</title>
-<link rel="preload" href="css/app.css?v=9" as="style">
-<link rel="preload" href="js/app.js?v=9" as="script">
-<link rel="prefetch" href="js/games.js?v=9">
-<link rel="prefetch" href="js/tools.js?v=9">
-<link rel="stylesheet" href="css/app.css?v=9">
+<link rel="preload" href="css/app.css?v=10" as="style">
+<link rel="preload" href="js/app.js?v=10" as="script">
+<link rel="prefetch" href="js/games.js?v=10">
+<link rel="prefetch" href="js/tools.js?v=10">
+<link rel="stylesheet" href="css/app.css?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
-<script src="js/app.js?v=9" defer></script>
+<script src="js/app.js?v=10" defer></script>
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
@@ -65,7 +65,7 @@
       if (!boot) return;
       setTimeout(function () {
         if (boot.classList.contains('hide') || boot.classList.contains('gone')) return;
-        if (document.getElementById('zones') && document.getElementById('zones').children.length) return;
+        if (document.getElementById('catalog') && document.getElementById('catalog').children.length) return;
         if (cap) {
           cap.innerHTML = '载入较慢 · <a href="/" style="color:#c8ff00">点此刷新</a>';
         }
@@ -79,7 +79,6 @@
     <div class="top">
       <span class="live"><i aria-hidden="true"></i> online</span>
       <nav class="site-nav" aria-label="站点导航">
-        <a href="#zonesPanel">分区</a>
         <a href="#deskWrap">桌面</a>
         <a href="#gameSec">目录</a>
       </nav>
@@ -99,15 +98,10 @@
         <p>工具、玩具、氛围与短游戏。打开即用，不必登录，数据只留在这台设备。</p>
         <div class="hero-actions">
           <button type="button" id="scrollGames">打开目录</button>
-          <a class="ghost-link" href="#zonesPanel">先看分区</a>
+          <a class="ghost-link" href="#deskWrap">我的桌面</a>
         </div>
       </div>
     </header>
-
-    <div class="panel zones-panel" id="zonesPanel">
-      <h3>分区 <span id="statLine">0 个应用</span></h3>
-      <div class="zones" id="zones"></div>
-    </div>
 
     <div class="panel desk" id="deskWrap">
       <h3>我的桌面 <span id="deskHint">点星收藏，最多 8 个</span></h3>
@@ -116,7 +110,7 @@
 
     <div class="toolbar" id="gameSec">
       <div class="toolbar-top">
-        <h3 class="toolbar-title">目录</h3>
+        <h3 class="toolbar-title">目录 <span id="statLine">0 个应用</span></h3>
         <span class="toolbar-hint" id="catalogHint">点分类或搜索</span>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="分类"></div>
@@ -134,7 +128,6 @@
           <span>本机网页工作台</span>
         </div>
         <nav class="foot-links" aria-label="页脚">
-          <a href="#zonesPanel">分区</a>
           <a href="#deskWrap">桌面</a>
           <a href="#gameSec">目录</a>
           <a href="#brand">顶部</a>

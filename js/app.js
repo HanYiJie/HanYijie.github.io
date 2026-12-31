@@ -22,8 +22,10 @@
       const v = localStorage.getItem('han666-cat');
       if (v && ['all','tools','links','toys','chill','play','langteng'].includes(v)) return v;
     } catch {}
-    return 'tools';
+    return 'all';
   })(), filterQ = '';
+  const pageRoot = document.getElementById('pageRoot');
+  let overlayFocus = null;
   function setFilterCat(cat, opts) {
     filterCat = cat || 'all';
     try { localStorage.setItem('han666-cat', filterCat); } catch {}
@@ -133,7 +135,59 @@
     const fav = favIds().filter((id) => LIST.some((g) => g.id === id));
     return fav.length ? fav : FEATURED.filter((id) => LIST.some((g) => g.id === id));
   }
-  const PAGE_HASHES = new Set(['zonesPanel', 'gameSec', 'brand', 'deskWrap', 'pageRoot', 'settings', 'arena', 'gate']);
+  const PAGE_HASHES = new Set(['zonesPanel', 'gameSec', 'brand', 'deskWrap', 'pageRoot', 'settings', 'arena', 'gate', 'catalog']);
+
+  function focusables(root) {
+    if (!root) return [];
+    return [...root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((n) => !n.hasAttribute('disabled') && n.getAttribute('aria-hidden') !== 'true');
+  }
+  function lockOverlay(root, focusSel) {
+    if (pageRoot) {
+      pageRoot.setAttribute('inert', '');
+      pageRoot.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.add('lock-scroll');
+    const prev = document.activeElement;
+    const nodes = focusables(root);
+    const prefer = focusSel ? root.querySelector(focusSel) : null;
+    const target = prefer || nodes[0];
+    if (target && typeof target.focus === 'function') {
+      requestAnimationFrame(() => target.focus());
+    }
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || !nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    root.addEventListener('keydown', onKey);
+    overlayFocus = { root, onKey, prev };
+  }
+  function unlockOverlay() {
+    if (overlayFocus) {
+      overlayFocus.root.removeEventListener('keydown', overlayFocus.onKey);
+      const prev = overlayFocus.prev;
+      overlayFocus = null;
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        try { prev.focus(); } catch {}
+      }
+    }
+    if (pageRoot) {
+      pageRoot.removeAttribute('inert');
+      pageRoot.removeAttribute('aria-hidden');
+    }
+    const settingsNow = document.getElementById('settings');
+    if (!gate.classList.contains('on') && !arena.classList.contains('on') && !(settingsNow && settingsNow.classList.contains('on'))) {
+      document.body.classList.remove('lock-scroll');
+    }
+  }
   function activeAppId() {
     try {
       const q = new URLSearchParams(location.search).get('app');
@@ -279,11 +333,17 @@
     gate.classList.add('on');
     gate.setAttribute('aria-hidden', 'false');
     document.body.classList.add('fx-quiet');
+    lockOverlay(gate, '#gateClose');
+  }
+  function anyOverlayOn() {
+    const s = document.getElementById('settings');
+    return gate.classList.contains('on') || arena.classList.contains('on') || !!(s && s.classList.contains('on'));
   }
   function closeGate() {
     gate.classList.remove('on');
     gate.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('fx-quiet');
+    unlockOverlay();
+    if (!anyOverlayOn()) document.body.classList.remove('fx-quiet');
   }
   gate.querySelectorAll('[data-go]').forEach(btn => {
     btn.addEventListener('click', () => { openHD(btn.getAttribute('data-go')); closeGate(); });
@@ -310,6 +370,7 @@
     arena.classList.add('on');
     arena.setAttribute('aria-hidden', 'false');
     document.body.classList.add('fx-quiet');
+    lockOverlay(arena, '#arenaQuit');
   }
   function closeArena() {
     if (cleanup) { cleanup(); cleanup = null; }
@@ -318,7 +379,8 @@
     arenaBody.innerHTML = '';
     const shell = arena.querySelector('.arena-shell');
     if (shell) shell.classList.remove('is-tool', 'is-play');
-    document.body.classList.remove('fx-quiet');
+    unlockOverlay();
+    if (!anyOverlayOn()) document.body.classList.remove('fx-quiet');
     setAppDeepLink('');
     flushHighscores();
     refreshChrome();
@@ -330,17 +392,17 @@
     if (settingsEl) {
       settingsEl.classList.add('on');
       settingsEl.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('fx-quiet');
+      lockOverlay(settingsEl, '#settingsClose');
     }
-    document.body.classList.add('fx-quiet');
   }
   function closeSettings() {
     if (settingsEl) {
       settingsEl.classList.remove('on');
       settingsEl.setAttribute('aria-hidden', 'true');
     }
-    if (!arena.classList.contains('on') && !gate.classList.contains('on')) {
-      document.body.classList.remove('fx-quiet');
-    }
+    unlockOverlay();
+    if (!anyOverlayOn()) document.body.classList.remove('fx-quiet');
   }
   function collectLocalData() {
     const data = { version: 1, exportedAt: new Date().toISOString(), prefs: {}, records: {}, apps: {} };
@@ -439,7 +501,7 @@
       if (FX && FX.toast) FX.toast(!motion ? '已减少动效' : '动效恢复');
     }));
     const catSel = el('select', { className: 'settings-select' });
-    [['tools', '工具'], ['play', '娱乐'], ['toys', '玩具'], ['chill', '氛围'], ['links', '导航'], ['langteng', '郎腾'], ['all', '全部']].forEach(([v, lab]) => {
+    [['all', '全部'], ['tools', '工具'], ['play', '娱乐'], ['toys', '玩具'], ['chill', '氛围'], ['links', '导航'], ['langteng', '郎腾']].forEach(([v, lab]) => {
       const o = el('option', { value: v, text: lab });
       if (filterCat === v) o.selected = true;
       catSel.appendChild(o);
@@ -693,6 +755,7 @@
     filtersEl.innerHTML = '';
     const counts = catCounts();
     const icos = { all:'✦', tools:'🧰', langteng:'📦', links:'🧭', toys:'✨', chill:'🌙', play:'🎮' };
+    // 郎腾并入筛选条末位，不再单独占分区入口
     const primaryIds = ['all', 'tools', 'play', 'toys', 'chill', 'links', 'langteng'];
     const primary = primaryIds.map(id => CATS.find(c => c.id === id)).filter(Boolean);
     const frag = document.createDocumentFragment();
@@ -851,36 +914,8 @@
     paintGroup('郎腾', CAT_DESC.langteng, LIST.filter(g => g.cat === 'langteng'));
   }
 
-  function renderZones() {
-    const host = document.getElementById('zones');
-    if (!host) return;
-    host.innerHTML = '';
-    const zones = [
-      { cat: 'tools', title: '工具', desc: '换算、便签、专注', ico: '🧰' },
-      { cat: 'play', title: '娱乐', desc: '精选短局', ico: '🎮' },
-      { cat: 'toys', title: '玩具', desc: '涂鸦、流沙、彩带', ico: '✨' },
-      { cat: 'chill', title: '氛围', desc: '呼吸、白噪音、星空', ico: '🌙' },
-      { cat: 'links', title: '导航', desc: '常用网站跳转', ico: '🧭' },
-      { cat: 'langteng', title: '郎腾', desc: '外勤日志筛选', ico: '📦' },
-    ];
-    const counts = catCounts();
-    const frag = document.createDocumentFragment();
-    zones.forEach(z => {
-      const n = counts[z.cat] || 0;
-      const b = el('button', { className: 'zone cat-' + z.cat, type: 'button' }, [
-        el('span', { className: 'zone-ico', text: z.ico, 'aria-hidden': 'true' }),
-        el('strong', { text: z.title }),
-        el('span', { text: z.desc }),
-        el('em', { text: n + ' 项' }),
-      ]);
-      b.onclick = () => { setFilterCat(z.cat); };
-      frag.appendChild(b);
-    });
-    host.appendChild(frag);
-  }
   function refreshChrome() {
     const counts = catCounts();
-    renderZones();
     renderDesk();
     const line = document.getElementById('statLine');
     if (line) line.textContent = counts.all + ' 个应用';
@@ -892,7 +927,7 @@
   }
 
   document.getElementById('scrollGames').onclick = () => {
-    setFilterCat(filterCat === 'all' ? 'tools' : filterCat, { scroll: true, clearQ: true });
+    setFilterCat(filterCat || 'all', { scroll: true, clearQ: true });
   };
   searchEl.addEventListener('input', () => {
     filterQ = searchEl.value;
