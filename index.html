@@ -6,7 +6,7 @@
 <meta name="description" content="han666.online — 本机网页工作台：精选工具、短游戏与氛围小应用。无需登录，数据留在你的设备。">
 <meta name="keywords" content="han666,小游戏,在线工具,解压,本机应用,网页工具箱">
 <meta name="author" content="han666">
-<meta name="theme-color" content="#e9eef8">
+<meta name="theme-color" content="#dce8ff">
 <meta name="robots" content="index,follow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -22,19 +22,20 @@
 <meta name="twitter:title" content="han666.online">
 <meta name="twitter:description" content="本机网页工作台：工具 · 游戏 · 玩具 · 氛围">
 <title>han666.online — 本机网页工作台</title>
-<link rel="preload" href="css/app.css?v=6" as="style">
-<link rel="preload" href="js/app.js?v=6" as="script">
-<link rel="prefetch" href="js/games.js?v=6">
-<link rel="prefetch" href="js/tools.js?v=6">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="preload" href="css/app.css?v=7" as="style">
+<link rel="preload" href="js/app.js?v=7" as="script">
+<link rel="prefetch" href="js/games.js?v=7">
+<link rel="prefetch" href="js/tools.js?v=7">
+<link rel="stylesheet" href="css/app.css?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
-<script src="js/app.js?v=6" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
+<script src="js/app.js?v=7" defer></script>
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
+    <canvas class="bg-canvas" id="bgCanvas" width="1" height="1"></canvas>
     <i class="bg-wash"></i>
     <div class="bg-aurora-mesh">
       <i class="bg-orb o1"></i>
@@ -45,6 +46,8 @@
     </div>
     <i class="bg-silk s1"></i>
     <i class="bg-silk s2"></i>
+    <i class="bg-silk s3"></i>
+    <i class="bg-grid"></i>
     <i class="bg-vignette"></i>
     <i class="bg-grain"></i>
   </div>
@@ -56,8 +59,6 @@
     </div>
   </div>
   <script>
-    /* If app.js never arrives, keep boot up and offer a refresh — do not
-       uncover the empty HTML shell (zones/catalog start at 0). */
     (function () {
       var boot = document.getElementById('boot');
       var cap = document.getElementById('bootCap');
@@ -66,7 +67,7 @@
         if (boot.classList.contains('hide') || boot.classList.contains('gone')) return;
         if (document.getElementById('zones') && document.getElementById('zones').children.length) return;
         if (cap) {
-          cap.innerHTML = '载入较慢 · <a href="/" style="color:#3d6ef5">点此刷新</a>';
+          cap.innerHTML = '载入较慢 · <a href="/" style="color:#b6f000">点此刷新</a>';
         }
       }, 8000);
     })();
@@ -76,9 +77,10 @@
 
   <div class="page" id="pageRoot">
     <div class="top">
-      <span class="live"><i aria-hidden="true"></i> han666.online</span>
+      <span class="live"><i aria-hidden="true"></i> online</span>
       <nav class="site-nav" aria-label="站点导航">
         <a href="#zonesPanel">分区</a>
+        <a href="#deskWrap">桌面</a>
         <a href="#gameSec">目录</a>
       </nav>
       <div class="top-actions">
@@ -90,13 +92,15 @@
     </div>
 
     <header class="hero" id="brand">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="eyebrow">本机网页工作台</div>
-      <h1>HAN<span>666</span></h1>
-      <p>工具、玩具、氛围与短游戏。打开即用，不必登录，数据只留在这台设备。</p>
-      <div class="hero-actions">
-        <button type="button" id="scrollGames">打开目录</button>
-        <a class="ghost-link" href="#zonesPanel">先看分区</a>
+      <div class="hero-mark" aria-hidden="true">666</div>
+      <div class="hero-copy">
+        <div class="eyebrow">本机网页工作台</div>
+        <h1>HAN<span>666</span></h1>
+        <p>工具、玩具、氛围与短游戏。打开即用，不必登录，数据只留在这台设备。</p>
+        <div class="hero-actions">
+          <button type="button" id="scrollGames">打开目录</button>
+          <a class="ghost-link" href="#zonesPanel">先看分区</a>
+        </div>
       </div>
     </header>
 

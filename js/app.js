@@ -1033,10 +1033,96 @@
   }
   scheduleIdle(bootDeepLink, 500);
   scheduleIdle(bootOnboard, 1400);
+  scheduleIdle(bootAuroraParallax, 700);
   if ('serviceWorker' in navigator) {
     scheduleIdle(() => {
       navigator.serviceWorker.register('sw.js').catch((err) => console.warn('sw', err));
     }, 2500);
+  }
+
+  function bootAuroraParallax() {
+    const mesh = document.querySelector('.bg-aurora-mesh');
+    const canvas = document.getElementById('bgCanvas');
+    let reduce = false;
+    try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+    if (mesh && !reduce) {
+      let fine = true;
+      try { fine = matchMedia('(pointer: fine)').matches; } catch {}
+      if (fine) {
+        let mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+        const tick = () => {
+          raf = 0;
+          mx += (tx - mx) * 0.08;
+          my += (ty - my) * 0.08;
+          mesh.style.setProperty('--bg-mx', mx.toFixed(1) + 'px');
+          mesh.style.setProperty('--bg-my', my.toFixed(1) + 'px');
+          if (Math.abs(tx - mx) > 0.15 || Math.abs(ty - my) > 0.15) {
+            raf = requestAnimationFrame(tick);
+          }
+        };
+        document.addEventListener('pointermove', (e) => {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          tx = (e.clientX / innerWidth - 0.5) * 48;
+          ty = (e.clientY / innerHeight - 0.5) * 34;
+          if (!raf) raf = requestAnimationFrame(tick);
+        }, { passive: true });
+      }
+    }
+    if (!canvas || reduce) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const colors = ['#c8ff00', '#60a5fa', '#2dd4bf', '#fbbf24', '#ffffff'];
+    let dots = [];
+    let w = 0, h = 0, dpr = 1, running = true;
+    const spawn = () => {
+      const n = Math.min(72, Math.floor((w * h) / 18000));
+      dots = Array.from({ length: n }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.6 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.08 - Math.random() * 0.28,
+        a: 0.15 + Math.random() * 0.45,
+        c: colors[Math.random() * colors.length | 0],
+      }));
+    };
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      spawn();
+    };
+    const frame = () => {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < dots.length; i++) {
+        const p = dots[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
+        if (p.x < -8) p.x = w + 8;
+        if (p.x > w + 8) p.x = -8;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      running = document.visibilityState !== 'hidden';
+      if (running) requestAnimationFrame(frame);
+    });
+    requestAnimationFrame(frame);
   }
 
   function initFX() {
